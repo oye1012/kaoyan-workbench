@@ -1,0 +1,3290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考研 AI 工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3a8a'/%3E%3Cpath d='M8 22V10l8 5 8-5v12' stroke='%235eead4' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#171c26; --muted:#6b7280; --line:#e6e8ec;
+  --brand:#1e3a8a; --brand-soft:#eef2fb; --accent:#0d9488;
+  --math:#2563eb; --en:#0d9488; --pol:#b45309; --ds:#7c3aed; --info:#64748b;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.68;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0; line-height:1.35; font-weight:700}
+p{margin:0}
+a{color:var(--brand)}
+
+/* ---------- 顶部 ---------- */
+header{
+  position:sticky; top:0; z-index:30; background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(180%) blur(10px); border-bottom:1px solid var(--line);
+}
+.bar{max-width:1120px; margin:0 auto; padding:14px 20px 0; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--accent));flex:0 0 auto}
+.brand h1{font-size:16px; letter-spacing:.02em}
+.brand span{display:block; font-size:12px; color:var(--muted); font-weight:400}
+nav{max-width:1120px; margin:0 auto; padding:8px 20px 0; display:flex; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+@media(max-width:560px){
+  .bar{padding:12px 16px 0}
+  nav{padding:6px 10px 0; gap:0}
+  nav button{padding:9px 9px 10px; font-size:13px}
+  .task{padding:10px 8px}
+  .task .td{font-size:12.9px; line-height:1.58}
+  main{padding:16px 12px 60px}
+  /* ---- 手机端可点区域：统一放大到手指能点准 ---- */
+  button, .btn, select, input, textarea, label, .go, .x{touch-action:manipulation}
+  nav button{min-height:46px; padding:11px 10px}
+  .btn{min-height:44px; padding:11px 16px; font-size:14.5px}
+  .btn.sm{min-height:38px; padding:9px 13px; font-size:13.5px}
+  .chip{min-height:36px; padding:8px 12px; font-size:13.5px}
+  .x{min-width:36px; min-height:36px; font-size:17px}
+  .go{min-height:48px}
+  [data-lm]{min-height:34px; padding:7px 10px}
+  .task{padding:13px 10px}
+  .task input{width:22px; height:22px; margin-top:2px}
+  .task input:checked:after{left:6px; top:2px}
+  .task .tt{font-size:14.8px}
+  input[type=text], input[type=number], input[type=date], select, textarea{font-size:16px}
+  .rmops .x{min-width:38px; min-height:36px; font-size:13px}
+  button:active, .btn:active, .x:active, .go:active, .chip:active, label.btn:active{opacity:.72}
+}
+nav button{
+  appearance:none; border:0; background:transparent; padding:9px 14px 11px; cursor:pointer;
+  font:inherit; font-size:14px; color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap;
+}
+nav button:hover{color:var(--ink)}
+nav button.active{color:var(--brand); border-bottom-color:var(--brand); font-weight:600}
+
+main{max-width:1120px; margin:0 auto; padding:22px 20px 80px}
+section.page{display:none; animation:fade .22s ease}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+
+/* ---------- 通用卡片 ---------- */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin-bottom:16px}
+.card-h{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.card-h h2{font-size:16px}
+.card-h small{color:var(--muted); font-size:12.5px}
+.hint{font-size:13px; color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ---------- 总览 ---------- */
+.hero{display:grid; grid-template-columns:1.05fr 1.35fr; gap:16px; margin-bottom:16px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.count{
+  background:linear-gradient(150deg,#182a5e,#1e3a8a 55%,#155e75);
+  color:#fff; border-radius:16px; padding:26px 26px 22px; position:relative; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.count:after{content:""; position:absolute; right:-60px; top:-60px; width:200px; height:200px; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%)}
+.count .lab{font-size:12.5px; letter-spacing:.12em; opacity:.75; text-transform:uppercase}
+.count .num{font-size:64px; font-weight:800; line-height:1; margin:10px 0 2px; letter-spacing:-.02em}
+.count .sub{font-size:13px; opacity:.8}
+.count .bar-mini{height:5px; background:rgba(255,255,255,.2); border-radius:99px; margin-top:18px; overflow:hidden}
+.count .bar-mini i{display:block; height:100%; background:#5eead4; border-radius:99px; transition:width .4s}
+.count .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.16)}
+.count .stat{text-align:center}
+.count .stat b{display:block; font-size:19px; font-weight:800; letter-spacing:-.01em; line-height:1.2}
+.count .stat span{font-size:11.5px; opacity:.65}
+.count .nowphase{margin-top:14px; padding:9px 12px; background:rgba(255,255,255,.1); border-radius:9px; font-size:12.4px; line-height:1.6; opacity:.92}
+.count .nowphase b{color:#5eead4; font-weight:600}
+
+.targets{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px}
+.tgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+@media(max-width:520px){.tgrid{grid-template-columns:1fr}}
+.titem{display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:10px; padding:10px 12px}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.titem span.n{font-size:13.5px; flex:1}
+.titem input{
+  width:56px; text-align:right; font:inherit; font-size:15px; font-weight:700; color:var(--brand);
+  border:0; border-bottom:1px dashed #cbd5e1; background:transparent; padding:2px 0; outline:none;
+}
+.titem input:focus{border-bottom-color:var(--brand)}
+.total-line{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; font-size:13.5px; color:var(--muted)}
+.total-line b{color:var(--ink); font-size:17px}
+
+.stagebars{display:grid; gap:12px}
+.sb{display:grid; grid-template-columns:190px 1fr 52px; align-items:center; gap:12px; font-size:13.5px}
+@media(max-width:620px){.sb{grid-template-columns:1fr 52px; gap:6px 10px}.sb .pname{grid-column:1/-1}}
+.track{height:8px; background:#eef0f4; border-radius:99px; overflow:hidden}
+.track i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--brand),var(--accent)); transition:width .35s}
+.sb .pct{text-align:right; color:var(--muted); font-variant-numeric:tabular-nums}
+
+.principles{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:12px}
+.principles>.pr:last-child{grid-column:1/-1}
+@media(max-width:760px){.principles{grid-template-columns:1fr}.principles>.pr:last-child{grid-column:auto}}
+.pr{border-left:3px solid var(--brand); background:var(--brand-soft); border-radius:0 8px 8px 0; padding:10px 14px}
+.pr b{display:block; font-size:14px; margin-bottom:2px}
+.pr span{font-size:13px; color:#475569}
+
+/* ---------- 路线图 ---------- */
+.phase{margin-bottom:18px}
+.phase-h{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 18px;
+  background:var(--card); border:1px solid var(--line); border-radius:12px 12px 0 0; border-bottom:0;
+}
+.phase-h h3{font-size:15.5px}
+.phase-h .period{font-size:12.5px; color:var(--muted); background:#f1f3f7; border-radius:99px; padding:2px 10px}
+.phase-h .goal{font-size:12.5px; color:var(--muted); flex:1 1 300px; padding-left:2px; line-height:1.6}
+.phase-h .cnt{font-size:13px; font-weight:700; color:var(--brand); font-variant-numeric:tabular-nums}
+.tasklist{background:var(--card); border:1px solid var(--line); border-radius:0 0 12px 12px; padding:6px 8px}
+.task{display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:start; padding:11px 12px; border-radius:8px; cursor:pointer}
+.task:hover{background:#fafbfd}
+.task + .task{border-top:1px solid #f1f3f6}
+  body.rm-edit .task{grid-template-columns:24px 1fr auto auto}
+  .rmops{display:none; gap:2px; height:fit-content; margin-top:1px}
+  body.rm-edit .rmops{display:flex}
+  .rmops .x{font-size:13.5px; padding:7px 12px; border:1px solid; min-width:44px; min-height:44px}
+  .rmops .do-edit{color:#2563eb; border-color:#bfdbfe}
+  .rmops .do-edit:hover{background:#dbeafe}
+  .rmops .do-del{color:#b91c1c; border-color:#fecaca; margin-left:2px}
+  .rmops .do-del:hover{background:#fee2e2}
+.task input{appearance:none; width:19px;height:19px; margin:3px 0 0; border:1.6px solid #c3c9d4; border-radius:5px; cursor:pointer; position:relative; flex:0 0 auto; transition:.15s}
+.task input:checked{background:var(--accent); border-color:var(--accent)}
+.task input:checked:after{content:""; position:absolute; left:5px; top:1px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg)}
+.task .tt{font-size:14.5px; font-weight:500}
+.task .tt.done{color:#9aa1ae; text-decoration:line-through; text-decoration-thickness:1px}
+.task .td{display:block; font-size:12.6px; color:var(--muted); margin-top:3px; font-weight:400; line-height:1.6}
+.tag{font-size:11.5px; padding:2px 8px; border-radius:99px; white-space:nowrap; height:fit-content; margin-top:3px; font-weight:600}
+.tag.math{color:var(--math); background:#eaf1fe}
+.tag.en{color:var(--en); background:#e6f7f5}
+.tag.pol{color:var(--pol); background:#fdf2e3}
+.tag.ds{color:var(--ds); background:#f3edfe}
+.tag.co{color:#be123c; background:#fdecf1}
+.tag.os{color:#0369a1; background:#e9f3fb}
+.tag.net{color:#4d7c0f; background:#f0f7e4}
+.tag.info{color:var(--info); background:#eef1f5}
+@media(max-width:560px){
+  .task{grid-template-columns:24px 1fr; row-gap:0}
+  .task .tag{grid-column:2; grid-row:3; justify-self:start; margin-top:3px; font-size:11px}
+  body.rm-edit .task{grid-template-columns:24px 1fr}
+  body.rm-edit .rmops{grid-column:2; grid-row:2; justify-self:end; margin-top:2px}
+}
+
+/* ---------- 周课表 ---------- */
+table{width:100%; border-collapse:collapse; font-size:13.5px}
+.tbl{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -2px}
+@media(max-width:700px){ .tbl table{min-width:620px} }
+.tbl th:first-child,.tbl td:first-child{position:sticky; left:0; z-index:2}
+.tbl td:first-child{background:#fff}
+.tbl th:first-child{background:#f7f8fa}
+.swipe-tip{display:none; font-size:12px; color:#9aa1ae; margin:0 0 6px 2px}
+@media(max-width:700px){ .swipe-tip{display:block} }
+th,td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top}
+th{background:#f7f8fa; font-weight:600; font-size:12.5px; color:#475569; white-space:nowrap}
+td.t{white-space:nowrap; color:#475569; font-variant-numeric:tabular-nums; width:112px}
+td.mono{text-align:right; padding-right:22px}
+.slot{display:block; border-radius:6px; padding:5px 8px; margin:2px 0; font-size:12.5px; line-height:1.5}
+.slot.m{background:#eaf1fe; color:#1e40af}
+.slot.e{background:#e6f7f5; color:#0f766e}
+.slot.d{background:#f3edfe; color:#5b21b6}
+.slot.p{background:#fdf2e3; color:#92400e}
+.slot.r{background:#f1f3f7; color:#475569}
+.slot.g{background:#f8fafc; color:#94a3b8; border:1px dashed #e2e8f0}
+
+/* ---------- 提示词库 ---------- */
+.filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.filters button{
+  appearance:none; font:inherit; font-size:13px; padding:6px 13px; border-radius:99px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:#475569; transition:.15s;
+}
+.filters button:hover{border-color:#c7cdd8}
+.filters button.on{background:var(--brand); border-color:var(--brand); color:#fff; font-weight:600}
+
+.pcard{border:1px solid var(--line); border-radius:12px; background:#fff; margin-bottom:14px; overflow:hidden}
+.pcard-h{display:flex; align-items:center; gap:10px; padding:13px 16px; background:#fbfcfd; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.pcard-h h4{font-size:14.5px; flex:1 1 auto}
+.pcard-h .use{font-size:12.5px; color:var(--muted); flex:1 1 100%; order:3}
+.copy{
+  appearance:none; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+  border:1px solid #cfd6e2; background:#fff; color:var(--brand); padding:5px 13px; border-radius:7px; transition:.15s;
+}
+.copy:hover{background:var(--brand); color:#fff; border-color:var(--brand)}
+.copy.ok{background:var(--accent); border-color:var(--accent); color:#fff}
+pre.prompt{
+  margin:0; padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-size:12.8px; line-height:1.75; white-space:pre-wrap; word-break:break-word; color:#2b3446; background:#fff;
+}
+
+/* ---------- 复盘 ---------- */
+.fill{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:12px; background:#fcfdfe}
+.fill label{display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#334155}
+textarea{
+  width:100%; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; font-size:13.5px;
+  resize:vertical; min-height:74px; background:#fff; color:var(--ink); outline:none; line-height:1.7;
+}
+textarea:focus{border-color:#a9b8d6; box-shadow:0 0 0 3px rgba(30,58,138,.07)}
+.saved{font-size:12px; color:var(--accent); margin-left:8px; opacity:0; transition:.2s}
+.saved.show{opacity:1}
+
+/* ---------- 通用控件 ---------- */
+.nav-badge{display:inline-block;min-width:15px;height:15px;line-height:15px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:700;margin-left:4px;text-align:center}
+.nav-badge[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#1f2937;color:#fff;font-size:13px;line-height:1.6;padding:10px 18px;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:600;border-radius:8px;padding:8px 16px;border:1px solid var(--line);background:#fff;color:#334155;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#c7cdd8;background:#fafbfd}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#17306f}
+.btn.sm{padding:5px 11px;font-size:12.5px}
+.btn.danger{color:#b91c1c;border-color:#f3c6c6}
+.btn.danger:hover{background:#fef2f2}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:12.3px;color:#64748b;font-weight:500}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:#fff;color:var(--ink);outline:none}
+input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:focus{border-color:#a9b8d6;box-shadow:0 0 0 3px rgba(30,58,138,.06)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.scard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fcfdfe}
+.scard b{display:block;font-size:21px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}
+.scard span{font-size:12px;color:var(--muted)}
+.empty{padding:24px 10px;text-align:center;color:#9aa1ae;font-size:13px}
+.row{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;border-bottom:1px solid #f1f3f6;font-size:13.5px}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .m{color:var(--muted);font-size:12.3px;margin-top:2px;line-height:1.6}
+#page-wrong .row,#page-drills .row{align-items:center}
+#page-wrong .row .grow>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
+#page-wrong .row .grow>div:nth-child(2){margin-top:5px;line-height:1.65;text-wrap:pretty}
+.x{appearance:none;border:0;background:transparent;color:#9aa1ae;cursor:pointer;font-size:15px;padding:2px 7px;border-radius:6px;line-height:1.2}
+.x:hover{background:#fee2e2;color:#b91c1c}
+
+/* ---------- 专注计时 ---------- */
+.focus-grid{display:grid;grid-template-columns:350px 1fr;gap:16px}
+.focus-grid.two{grid-template-columns:1fr 1fr}
+@media(max-width:860px){.focus-grid,.focus-grid.two{grid-template-columns:1fr}}
+.timer-wrap{position:relative;width:228px;height:228px;margin:8px auto 4px}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring-bg{stroke:#eef0f4}
+.ring-fg{stroke:var(--brand);stroke-linecap:round;transition:stroke-dashoffset .35s linear,stroke .2s}
+.ring-fg.brk{stroke:var(--accent)}
+.timer-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.t-num{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.t-mode{font-size:12px;color:var(--muted);letter-spacing:.1em}
+@media(max-width:900px){
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; overflow:visible; padding:6px 12px 4px}
+  nav button{padding:8px 2px; font-size:12.6px; border-bottom:0; border-radius:8px}
+  nav button.active{background:var(--brand-soft)}
+}
+.timer-btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0 4px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;color:#475569;font-family:inherit}
+.chip:hover{border-color:#c7cdd8}
+.chip.on{background:var(--brand-soft);border-color:#c7d5f5;color:var(--brand);font-weight:600}
+.focus-today{text-align:center;font-size:12.8px;color:var(--muted);margin-top:6px}
+@media(max-width:560px){
+  .timer-wrap{width:196px;height:196px}
+  .t-num{font-size:35px}
+  .chip{font-size:12px;padding:5px 9px}
+}
+
+/* ---------- 图表 ---------- */
+.chart{display:flex;align-items:flex-end;gap:8px;height:146px;padding-top:6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.chart .bar{width:100%;max-width:42px;background:linear-gradient(180deg,#3b82f6,#1e3a8a);border-radius:6px 6px 2px 2px;min-height:3px;transition:.3s}
+.chart .bar.zero{background:#e5e7eb}
+.chart .lbl{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.chart .val{font-size:11px;color:#334155;font-weight:600;font-variant-numeric:tabular-nums}
+.hbar{display:grid;grid-template-columns:88px 1fr 62px;align-items:center;gap:10px;margin-bottom:10px;font-size:12.8px}
+.hbar .track2{height:9px;background:#eef0f4;border-radius:99px;overflow:hidden}
+.hbar .track2 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--accent))}
+.hbar .v{text-align:right;color:#475569;font-variant-numeric:tabular-nums}
+.advice{background:#f8fafc;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13.3px;color:#334155;line-height:1.8;margin-bottom:8px}
+
+/* ---------- 资料与节点 ---------- */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}
+.res{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;background:#fff}
+.res input{appearance:none;width:17px;height:17px;border:1.6px solid #c3c9d4;border-radius:5px;margin:0;position:relative;cursor:pointer;flex:0 0 auto}
+.res input:checked{background:var(--accent);border-color:var(--accent)}
+.res input:checked:after{content:"";position:absolute;left:4.5px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.res .rname{font-size:13.4px;font-weight:500;line-height:1.5;text-wrap:pretty}
+.res .rsub{font-size:11.8px;color:var(--muted);margin-top:2px;line-height:1.5;text-wrap:pretty}
+.line-item{display:grid;grid-template-columns:104px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f1f3f6;font-size:13.6px}
+.line-item:last-child{border-bottom:0}
+.line-item .d{font-variant-numeric:tabular-nums;color:#475569;white-space:nowrap;font-size:12.8px}
+.line-item .left{font-size:12.4px;color:var(--brand);font-weight:600;white-space:nowrap}
+.line-item .left.past{color:#9aa1ae;font-weight:400}
+.line-item.past{opacity:.55}
+.line-item.today .d{color:#b45309;font-weight:700}
+@media(max-width:560px){.line-item{grid-template-columns:1fr auto;gap:2px 10px}.line-item .d{grid-column:1/-1;font-size:12px}}
+
+
+/* ---------- 一条龙 ---------- */
+.pl-timeline{position:relative;padding-left:26px}
+.pl-timeline:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:#c3d5ef}
+.pl-stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin-bottom:14px;box-shadow:0 4px 12px rgba(30,91,181,.08)}
+.pl-stage:before{content:"";position:absolute;left:-24px;top:24px;width:12px;height:12px;border-radius:50%;background:#2b7de9;border:2px solid #fff;box-shadow:0 0 0 2px #c3d5ef}
+.pl-stage.done{opacity:.66}
+.pl-stage.done:before{background:#0d9488;box-shadow:0 0 0 2px #bfe8e2}
+.pl-stage.cur{border-color:#1e5bb5;box-shadow:0 6px 20px rgba(30,91,181,.18)}
+.pl-stage.cur:before{background:#1e5bb5;box-shadow:0 0 0 3px rgba(30,91,181,.25)}
+.pl-stage .go{display:flex;width:max-content;max-width:100%;align-items:center;gap:10px;margin-top:7px;padding:7px 12px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;color:#14468f;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:.15s}
+.pl-stage .go:hover{background:#dbeafe;border-color:#93c5fd}
+.pl-stage .go:active{transform:scale(.99)}
+.pl-stage .go .arrow{font-style:normal;color:#2b7de9;font-weight:700;white-space:nowrap}
+@media(max-width:560px){
+  .pl-stage .go{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:46px;padding:10px 14px;font-size:14px;line-height:1.5;box-sizing:border-box}
+}
+.pl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.pl-head h3{font-size:17px;font-weight:700;color:#0d3a7a}
+.pl-head .badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:#eef2fb;color:#1e5bb5}
+.pl-head .badge.done{background:#e6f7f5;color:#0f766e}
+.pl-head .badge.cur{background:#1e5bb5;color:#fff}
+.pl-head label{margin-left:auto;font-size:13px;color:#475569;display:flex;align-items:center;gap:6px;cursor:pointer}
+.pl-head label input{appearance:none;width:16px;height:16px;border:1.6px solid #c3c9d4;border-radius:5px;position:relative;cursor:pointer}
+.pl-head label input:checked{background:#0d9488;border-color:#0d9488}
+.pl-head label input:checked:after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.pl-body{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;font-size:13.5px;color:#4a5568;line-height:1.65}
+.pl-body .k{color:#334155}
+.pl-body .k b{color:#0d3a7a;font-size:13.5px}
+.pl-body .go{color:#1e5bb5;font-weight:600;cursor:pointer;text-decoration:none}
+@media(max-width:700px){.pl-body{grid-template-columns:1fr}}
+
+/* ---------- 选专业 ---------- */
+.major-wrap{display:grid;grid-template-columns:390px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.major-wrap{grid-template-columns:1fr}}
+.mform{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.mform h2{font-size:16px;color:#0d3a7a;margin-bottom:10px}
+.mres-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 18px;margin-bottom:12px;border-left:4px solid #2b7de9}
+.mres-card.top1{border-left-color:#0d9488;background:linear-gradient(135deg,#f0f5ff,#e6efff)}
+.mres-card .nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mres-card .nm b{font-size:17px;color:#0d3a7a}
+.mres-card .nm .sc{font-size:15px;font-weight:800;color:#1e5bb5}
+.mres-card .nm .rank{font-size:12px;font-weight:700;color:#fff;background:#1e5bb5;border-radius:99px;padding:2px 10px}
+.mres-card.top1 .nm .rank{background:#0d9488}
+.mres-card .why{font-size:13.5px;color:#4a5568;line-height:1.6;margin-top:5px}
+.mres-card .meta{font-size:12.5px;color:#718096;line-height:1.6;margin-top:5px}
+.mres-card .meta b{color:#334155}
+.meter{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b;margin-top:6px}
+.meter .mlab{white-space:nowrap;width:56px;flex:0 0 auto}
+.meter .mtrack{flex:1;height:6px;background:#eef0f4;border-radius:99px;overflow:hidden}
+.meter .mtrack i{display:block;height:100%;background:linear-gradient(90deg,#1e5bb5,#2b7de9)}
+
+/* ---------- 选专业 · 新手向导 ---------- */
+.wz-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;border-left:4px solid #0d9488}
+.wz-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wz-head h2{font-size:16px;color:#0d3a7a}
+.wz-head small{color:#64748b}
+.wz-q{font-size:15px;font-weight:700;color:#1a202c;margin:12px 0 10px}
+.wz-opts{display:flex;flex-wrap:wrap;gap:8px}
+.wz-opts button{border:1px solid #d7dee9;background:#f8fafc;border-radius:10px;padding:9px 16px;font-size:13.5px;color:#334155;cursor:pointer;transition:.15s}
+.wz-opts button:hover{border-color:#2b7de9;background:#eef4ff;color:#1e5bb5;font-weight:700}
+.wz-prog{display:flex;gap:5px;margin-top:14px}
+.wz-prog span{flex:1;height:5px;border-radius:99px;background:#eef0f4}
+.wz-prog span.on{background:linear-gradient(90deg,#1e5bb5,#2b7de9)}
+.wz-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.wz-back{border:none;background:none;color:#1e5bb5;font-size:12.5px;cursor:pointer;padding:4px 0}
+.wz-back:disabled{color:#cbd5e1;cursor:default}
+.wz-done{background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;font-size:13.5px;color:#065f46;line-height:1.7;margin-top:10px}
+.wz-intro{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.wz-intro .wi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.75;color:#475569}
+.wz-intro .wi b{display:block;color:#0d3a7a;font-size:13.5px;margin-bottom:3px}
+@media(max-width:700px){.wz-intro{grid-template-columns:1fr}}
+.choice-banner{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 14px;font-size:13.5px;color:#065f46;line-height:1.7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.slot2{display:inline-block;padding:3px 9px;border-radius:8px;font-size:12px;margin:2px 6px 2px 0;line-height:1.5}
+.slot2.course{background:#eef2f7;color:#475569;border:1px dashed #cbd5e1}
+.slot2.plan-m{background:#fef3c7;color:#92400e}
+.slot2.plan-d{background:#dbeafe;color:#1e40af}
+.slot2.plan-e{background:#dcfce7;color:#166534}
+.slot2.plan-x{background:#fce7f3;color:#9d174d}
+.slot2.plan-r{background:#f1f5f9;color:#64748b}
+.slot2 .x{border:none;background:none;color:#94a3b8;cursor:pointer;margin-left:4px;font-size:13px;padding:0}
+.school-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.tier{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-right:6px}
+.tier.c{background:#fee2e2;color:#b91c1c}
+.tier.s{background:#fef3c7;color:#b45309}
+.tier.b{background:#dcfce7;color:#166534}
+#schoolTable td{font-size:12.5px;line-height:1.55}
+#schoolTable .x{border:none;background:none;color:#b91c1c;cursor:pointer;font-size:15px}
+#kpsTable td{font-size:12.5px}
+#kpsTable .x{border:none;background:none;color:#b91c1c;cursor:pointer;font-size:15px}
+.kp-hi{color:#b91c1c;font-weight:700}
+.kp-mid{color:#b45309}
+.kp-low{color:#94a3b8}
+.wimg{max-width:100%;max-height:200px;border-radius:10px;border:1px solid #e2e8f0;margin-top:8px}
+@media(max-width:900px){.school-grid,.school-grid.two{grid-template-columns:1fr}}
+.school-grid,.school-grid.two,.school-grid .card,.school-grid .card-h,.school-grid .swipe-tip{min-width:0}
+.school-grid .tbl{min-width:0;max-width:100%}
+.form-grid .fld{min-width:0}
+.form-grid .fld input,.form-grid .fld select{min-width:0;max-width:100%}
+.lib-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:12px}
+.lib-item .lh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lib-item .lh b{font-size:15px;color:#0d3a7a}
+.lib-item .meta{font-size:12.3px;color:#718096}
+.lib-item .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.lib-detail{margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:10px}
+.lib-src{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:12.8px;color:#475569;max-height:220px;overflow-y:auto;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.lib-res{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;font-size:12.8px;color:#14532d;max-height:260px;overflow-y:auto;line-height:1.7;white-space:pre-wrap;margin-top:8px}
+.lib-res .rh{font-weight:700;color:#166534;font-size:13px;margin-bottom:4px}
+.mode-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mode-chips button{border:1px solid #d7dee9;background:#f8fafc;border-radius:99px;padding:5px 13px;font-size:12.5px;color:#334155;cursor:pointer}
+.mode-chips button.on{background:#1e5bb5;border-color:#1e5bb5;color:#fff;font-weight:700}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.demo-grid .dg{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px 16px}
+.demo-grid .dg b{display:block;font-size:14px;color:#0d3a7a;margin-bottom:6px}
+.demo-grid .dg p{font-size:12.8px;color:#475569;line-height:1.75;margin:0}
+.demo-grid .dg p em{font-style:normal;color:#1e5bb5;font-weight:700}
+@media(max-width:700px){.demo-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.wz-opts button{flex:1 1 46%}}
+
+footer{max-width:1120px; margin:0 auto; padding:0 20px 40px; font-size:12.5px; color:#9aa1ae; line-height:1.9}
+
+@media print{
+  body{background:#fff; font-size:12px}
+  header,nav,.copy,.filters,footer,.toast{display:none !important}
+  section.page{display:block !important; page-break-after:always}
+  #page-focus,#page-drills,#page-wrong,#page-insight,#page-assistant{display:none !important}
+  .card,.phase,.pcard{break-inside:avoid; box-shadow:none}
+  .count{background:#1e3a8a !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo"></div>
+    <div class="brand">
+      <h1>考研 AI 工作台</h1>
+      <span>全周期备考工具 · 文末附完整案例演示</span>
+    </div>
+  </div>
+  <nav id="nav">
+    <button class="active" data-page="overview">总览</button>
+    <button data-page="pipeline">一条龙</button>
+    <button data-page="major">选专业</button><button data-page="school">择校</button>
+    <button data-page="roadmap">路线图</button>
+    <button data-page="week">周课表</button>
+    <button data-page="focus">专注</button>
+    <button data-page="drills">记录</button>
+    <button data-page="wrong">错题<span class="nav-badge" id="navBadge" hidden>0</span></button>
+    <button data-page="insight">洞察</button>
+    <button data-page="assistant">助手</button>
+    <button data-page="resources">资料</button><button data-page="library">资料库</button>
+    <button data-page="prompts">提示词库</button>
+    <button data-page="review">复盘</button><button data-page="demo">案例演示</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 总览 ============ -->
+<section class="page active" id="page-overview">
+  <div class="card" style="padding:14px 20px;border-left:4px solid #0d9488">
+    <div class="card-h" style="margin-bottom:6px"><h2 style="font-size:16px">三步上手</h2><small>第一次打开从 ① 开始；老用户直接看下面的进度</small></div>
+    <p class="hint" style="line-height:1.9;margin:0">①「选专业」页：先看<b>考研 2 分钟速览</b>，走完 8 步向导确定方向 → ② 回本页看全局数据 → ③「路线图」把任务落到每一天。定好方向后，把路线图任务换成你自己的科目。作者的完整案例（矿大大数据方向）已整体移到「案例演示」页。</p>
+  </div>
+
+
+  <div class="card">
+    <div class="card-h"><h2>备考速览</h2><small>本周的真实数据，不是感觉</small></div>
+    <div class="stat-grid" id="ovStats"></div>
+    <p class="hint" style="margin-top:10px">「模板任务完成」来自「路线图」的示例任务；确认方向后把任务换成你自己的，这里就是你的仪表盘。作者的完整案例在「案例演示」页。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>阶段进度</h2><small>在「路线图」里勾选任务后这里自动更新</small></div>
+    <div class="stagebars" id="stagebars"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>五条执行原则</h2><small>写在这里，是为了每次打开都能看见</small></div>
+    <div class="principles">
+      <div class="pr"><b>分值最高的科目是主线</b><span>先看初试科目的分值结构，把时间按分值比例分配，不按喜好在某一科上过度投入。</span></div>
+      <div class="pr"><b>任务以「可验收」为单位</b><span>不写「复习专业课」，写「第 3 章课后计算题 1–20 题，全部做对」。</span></div>
+      <div class="pr"><b>每日必留 30 分钟复盘</b><span>记录今天最有价值的一件事和最大的时间黑洞，第二天只改一件事。</span></div>
+      <div class="pr"><b>真题优先于模拟题</b><span>10 月前完成真题一刷，模拟卷只用来练时间分配，不用来打击信心。</span></div>
+      <div class="pr"><b>本科课程不挂科</b><span>复试要交成绩单，大三下和大四上稳住绩点，这是跨考最容易被忽略的暗坑。</span></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 路线图 ============ -->
+<section class="page" id="page-roadmap">
+  <div class="card" style="padding:16px 20px">
+    <div id="roadChoice"></div>
+    <p class="hint">共 <b id="allcnt">0</b> 项任务，已完成 <b id="alldone">0</b> 项。勾选状态保存在本机浏览器，关掉页面不会丢。建议每周日重新看一次本页；不再合适的任务用「任务管理」改成自己的，或直接删除。</p>
+  </div>
+  <div class="card" id="rmEditCard">
+    <div class="card-h"><h2>任务管理</h2><small>内置任务只是模板：加自己的、改文字、删用不上的，改完存本机</small></div>
+    <div class="form-grid">
+      <div class="fld"><label>阶段</label><select id="rmPhase"></select></div>
+      <div class="fld"><label>科目</label><select id="rmSubj"></select></div>
+      <div class="fld" style="grid-column:span 2"><label>任务标题</label><input type="text" id="rmTitle" placeholder="例：数据结构 图论专项二刷"></div>
+      <div class="fld" style="grid-column:span 2"><label>说明（可空）</label><input type="text" id="rmDesc" placeholder="例：邻接矩阵与邻接表互转，DFS/BFS 各 5 题"></div>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="btn primary" id="btnRmSave">添加任务</button>
+      <button class="btn sm" id="btnRmOps">显示改/删按钮</button>
+      <button class="btn sm danger" id="btnRmReset" style="margin-left:auto">恢复默认任务</button>
+    </div>
+    <p class="hint" style="margin-top:10px">第一次修改后，这份清单就变成属于你的副本（勾选记录不受影响）；不满意随时点「恢复默认任务」退回模板。</p>
+  </div>
+  <div id="roadmap"></div>
+</section>
+
+<!-- ============ 周课表 ============ -->
+<section class="page" id="page-week">
+  <div class="card" id="ttCard">
+    <div id="weekChoice" style="margin-bottom:8px"></div>
+    <div class="card-h"><h2>我的课表 → 学习安排</h2><small>对照课表截图录入上课时间，自动把空闲时段排成学习计划</small></div>
+    <div class="form-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="fld"><label>星期</label><select id="ttDay"></select></div>
+      <div class="fld"><label>开始</label><select id="ttStart"></select></div>
+      <div class="fld"><label>结束</label><select id="ttEnd"></select></div>
+      <div class="fld" style="grid-column:span 2"><label>课程名</label><input type="text" id="ttName" placeholder="例：高等数学"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
+      <button class="btn primary" id="btnAddCourse">添加课程</button>
+      <label class="btn sm" style="cursor:pointer;margin:0">上传课表截图<input type="file" id="ttImg" accept="image/*" hidden></label>
+      <span class="hint" style="margin:0">截图压缩后存本机，仅作录入对照</span>
+      <button class="btn sm danger" id="btnClearCourses" style="margin-left:auto">清空全部课程</button>
+    </div>
+    <div id="ttImgBox"></div>
+    <div id="courseList" style="margin-top:8px"></div>
+    <div id="planResult" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>怎么排一天的时间</h2><small>按科目性质分时段，比按喜好排更稳</small></div>
+    <table>
+      <thead><tr><th>时段</th><th>适合安排</th><th>原因</th></tr></thead>
+      <tbody>
+        <tr><td class="t">早晨</td><td><span class="slot e">词汇 / 背诵 30–40 分钟</span></td><td>固定动作，不占脑力，滚到考前</td></tr>
+        <tr><td class="t">上午（无课整块）</td><td><span class="slot m">主科：看课 + 做题</span></td><td>头脑最清楚，留给分值最高或最难的科目</td></tr>
+        <tr><td class="t">下午（无课整块）</td><td><span class="slot d">专业课 / 第二主科</span></td><td>计算与动笔的科目放整块时间</td></tr>
+        <tr><td class="t">晚上</td><td><span class="slot d">做题 + 订正</span></td><td>当天错题当天订正，不留到第二天</td></tr>
+        <tr><td class="t">睡前 30 分钟</td><td><span class="slot r">复盘 + 明日清单</span></td><td>把明天的第一件事写出来</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">用上方「我的课表」录入上课时间后，空闲时段会自动按这个原则排好；作者按此模板排的周课表（计算机方向示例）在「案例演示」页。</p>
+  </div>
+
+
+  <div class="card">
+    <div class="card-h"><h2>几条时间上的硬提醒</h2></div>
+    <table>
+      <tbody>
+        <tr><td class="t">9 月中</td><td>院校招生简章与专业目录公布，核对科目是否变动</td></tr>
+        <tr><td class="t">9 月下旬</td><td>预报名（往届生与部分省份应届生）</td></tr>
+        <tr><td class="t">10 月</td><td>正式报名，10 月底前必须完成，不要拖到最后一天</td></tr>
+        <tr><td class="t">11 月初</td><td>网上确认（上传照片、学历学籍核验）</td></tr>
+        <tr><td class="t">12 月中</td><td>打印准考证、订酒店、提前踩点考场</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">以上日期为历年规律，每年以中国研究生招生信息网公告为准。</p>
+  </div>
+</section>
+
+<!-- ============ 提示词库 ============ -->
+<section class="page" id="page-prompts">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">每条提示词都可以直接复制到对话框使用，<b>【】里的内容替换成你的实际情况</b>。提示词库以案例方向（计算机 / 大数据）为例组织：公共课、专业课、情报调研、计划复盘各有分组，科目名按你的方向替换。</p>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="prompts"></div>
+</section>
+
+<!-- ============ 复盘 ============ -->
+<section class="page" id="page-review">
+  <div class="card">
+    <div class="card-h"><h2>每日复盘</h2><span class="saved" id="saved1">已保存</span><small>写完自动保存到本机</small></div>
+    <div class="fill">
+      <label>今天完成了什么（写具体，不写「学了数学」）</label>
+      <textarea id="r1" placeholder="例：高数第 3 章课后题 1–18 做完，错 4 道，都是中值定理构造辅助函数"></textarea>
+    </div>
+    <div class="fill">
+      <label>今天最大的时间黑洞</label>
+      <textarea id="r2" placeholder="例：刷短视频 50 分钟；下午犯困硬撑，效率很低"></textarea>
+    </div>
+    <div class="fill">
+      <label>明天只改一件事</label>
+      <textarea id="r3" placeholder="例：下午 2 点先做 20 分钟数学再开始别的"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>每周复盘</h2><span class="saved" id="saved2">已保存</span><small>每周日晚 30 分钟</small></div>
+    <div class="fill">
+      <label>本周各科实际投入（小时）与计划对比</label>
+      <textarea id="w1" placeholder="数学 12h / 计划 14h；英语 5h / 计划 6h；专业课 8h / 计划 8h"></textarea>
+    </div>
+    <div class="fill">
+      <label>本周暴露的 3 个知识漏洞（具体到章节）</label>
+      <textarea id="w2" placeholder="例：极限中 1 的无穷次方型不会处理；二叉树非递归遍历写不出；英语定语从句嵌套看不懂"></textarea>
+    </div>
+    <div class="fill">
+      <label>下周的 3 个可验收任务</label>
+      <textarea id="w3" placeholder="例：1）高数第 4 章课后题全做完 2）手写二叉树三种遍历各 3 遍 3）2011 年阅读 4 篇精读"></textarea>
+    </div>
+    <div class="fill">
+      <label>状态与情绪（如实写，不用美化）</label>
+      <textarea id="w4" placeholder="例：周三开始焦虑，因为看进度比同学慢；实际是别人在群里只报进度不报错题量"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>复盘时可以直接用的 AI 提示词</h2></div>
+    <div class="principles">
+      <div class="pr"><b>每日复盘教练</b><span>把今天的完成清单和卡点丢给它，让它用三个问题帮你收敛，答案控制在 100 字内。</span></div>
+      <div class="pr"><b>每周数学复盘</b><span>报章节、题量、错题类型，让它判断进度是否合理并给下周任务。</span></div>
+      <div class="pr"><b>模考成绩分析</b><span>报分数和错题分布，让它找性价比最高的提分板块，并识别「假丢分」。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 专注计时 ============ -->
+<section class="page" id="page-focus">
+  <div class="focus-grid">
+    <div class="card">
+      <div class="card-h"><h2>专注计时</h2><small>一次只做一件事</small></div>
+      <div class="timer-wrap">
+        <svg viewBox="0 0 220 220" class="ring">
+          <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+          <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-inner">
+          <div class="t-num" id="timerNum">25:00</div>
+          <div class="t-mode" id="timerMode">待开始</div>
+        </div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn primary" id="btnStart">开始</button>
+        <button class="btn" id="btnReset">重置</button>
+      </div>
+      <div class="chip-row" id="modeRow">
+        <button class="chip on" data-f="25" data-b="5">25 + 5</button>
+        <button class="chip" data-f="45" data-b="10">45 + 10</button>
+        <button class="chip" data-f="50" data-b="10">50 + 10</button>
+        <button class="chip" data-f="90" data-b="20">90 + 20</button>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+        <div class="fld" style="flex:1;min-width:110px"><label>自定义专注（分钟）</label><input type="number" id="customF" min="1" max="180" placeholder="1–180，如 35"></div>
+        <div class="fld" style="flex:1;min-width:110px"><label>休息（分钟）</label><input type="number" id="customB" min="1" max="60" placeholder="1–60，如 8"></div>
+        <button class="btn sm" id="btnCustom" style="margin:0 0 1px">应用自定义</button>
+      </div>
+      <div style="margin-top:12px">
+        <div class="fld"><label>本次科目</label><select id="focusSubject"></select></div>
+      </div>
+      <p class="focus-today" id="focusToday">今日专注 0 分钟</p>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-h"><h2>今日与本周</h2><small>每完成一次自动累计</small></div>
+        <div class="stat-grid">
+          <div class="scard"><b id="fToday">0</b><span>今日分钟</span></div>
+          <div class="scard"><b id="fWeek">0</b><span>本周小时</span></div>
+          <div class="scard"><b id="fCount">0</b><span>今日番茄数</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>最近完成的专注</h2><small>只保留最近 8 条</small></div>
+        <div id="focusRecent"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>怎么用</h2></div>
+        <p class="hint">选科目 → 选时长 → 开始。专注段结束会自动记一笔并进入休息，休息结束自动回到待开始。<br>
+        建议：真题整卷或主科大题用 90 + 20；背单词、背诵科目用 25 + 5；看课用 45 + 10；也可用上方自定义时长。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 训练记录 ============ -->
+<section class="page" id="page-drills">
+  <div class="card">
+    <div class="card-h"><h2>记一笔训练</h2><small>题量、正确数、用时，三个数就能算正确率</small></div>
+    <div class="form-grid">
+      <div class="fld"><label>日期</label><input type="date" id="dDate"></div>
+      <div class="fld"><label>科目</label><select id="dSubject"></select></div>
+      <div class="fld"><label>类型</label><select id="dType"></select></div>
+      <div class="fld"><label>题量</label><input type="number" id="dTotal" min="0" value="20"></div>
+      <div class="fld"><label>正确数</label><input type="number" id="dRight" min="0" value="16"></div>
+      <div class="fld"><label>用时（分钟）</label><input type="number" id="dMin" min="0" value="30"></div>
+    </div>
+    <div class="fld" style="margin-bottom:12px"><label>备注（错在哪、哪一章）</label><input type="text" id="dNote" placeholder="例：组成原理第 3 章 Cache 映射错了 4 道"></div>
+    <button class="btn primary" id="btnAddDrill">保存记录</button>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>训练统计</h2></div>
+    <div class="stat-grid" id="drillStats"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>全部记录</h2><small id="drillCount"></small></div>
+    <div id="drillList"></div>
+  </div>
+</section>
+
+<!-- ============ 错题复习 ============ -->
+<section class="page" id="page-wrong">
+  <div class="card">
+    <div class="card-h"><h2>收录错题</h2><small>按 1 / 3 / 7 / 15 / 30 天间隔提醒复习</small></div>
+    <div class="form-grid">
+      <div class="fld"><label>科目</label><select id="wSubject"></select></div>
+      <div class="fld"><label>来源</label><input type="text" id="wSrc" placeholder="例：目标科目 2026 真题第 12 题"></div>
+      <div class="fld"><label>错因</label><select id="wReason"></select></div>
+    </div>
+    <div class="fld" style="margin-bottom:12px"><label>题目与我的错误（简要）</label><textarea id="wText" style="min-height:70px" placeholder="例：问 Cache 组相联映射的组号位数，我按直接映射算了"></textarea></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><label class="btn sm" style="cursor:pointer;margin:0">上传题目截图<input type="file" id="wImg" accept="image/*" hidden></label><span class="hint" style="margin:0">截图压缩后存本机，仅作复习对照（不自动识别）</span><button class="btn sm danger" id="btnDelWImg" style="display:none">删除截图</button></div>
+    <div id="wImgBox"></div>
+    <button class="btn primary" id="btnAddWrong">加入错题本</button>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>今天该复习</h2><small id="wrongDue"></small></div>
+    <div id="wrongDueList"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>全部错题</h2><small id="wrongAllCount"></small></div>
+    <div id="wrongAllList"></div>
+  </div>
+</section>
+
+<!-- ============ 学习洞察 ============ -->
+<section class="page" id="page-insight">
+  <div class="card">
+    <div class="card-h"><h2>近 7 天专注时长</h2><small>单位：分钟</small></div>
+    <div class="chart" id="chartFocus"></div>
+  </div>
+  <div class="focus-grid two">
+    <div class="card">
+      <div class="card-h"><h2>各科时长</h2><small>近 30 天</small></div>
+      <div id="subjFocus"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>各科正确率</h2><small>所有训练记录</small></div>
+      <div id="subjRate"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>本周概览</h2><small>周一至今天</small></div>
+    <div class="stat-grid" id="insightStats"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>自动诊断</h2><small>根据本页数据生成，不是 AI 判断</small></div>
+    <div id="advice"></div>
+  </div>
+</section>
+
+<!-- ============ AI 助手 ============ -->
+<section class="page" id="page-assistant">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">本页不联网，只负责把你在专注、记录、错题里积累的数据拼成一段可以直接发给 AI 的提示词。选场景，复制走即可。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>带数据提问</h2><small>生成时会自动填入你的真实数据</small></div>
+    <div class="chip-row" id="asstRow" style="justify-content:flex-start">
+      <button class="chip on" data-a="week">本周学习诊断</button>
+      <button class="chip" data-a="plan">下周计划</button>
+      <button class="chip" data-a="weak">薄弱科目定位</button>
+      <button class="chip" data-a="mock">模考复盘</button><button class="chip" data-a="buddy">学习搭子</button><button class="chip" data-a="mood">状态拆解</button>
+    </div>
+    <pre class="prompt" id="asstPrompt"></pre>
+    <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
+      <button class="copy" id="asstCopy">复制</button>
+      <span class="hint" id="asstMeta"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>错题讲解</h2><small>从错题本选一条，生成针对性的讲解请求</small></div>
+    <div class="fld" style="margin-bottom:12px"><label>选择错题</label><select id="asstWrong"></select></div>
+    <pre class="prompt" id="asstWrongPrompt"></pre>
+    <div style="margin-top:10px"><button class="copy" id="asstWrongCopy">复制</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>常用入口</h2></div>
+    <div class="principles">
+      <div class="pr"><b>科目提示词</b><span>公共课与专业课各有专用模板，在「提示词库」里按分类筛选。</span></div>
+      <div class="pr"><b>复盘模板</b><span>每日三问、每周四问，写完自动存本机，在「复盘」里。</span></div>
+      <div class="pr"><b>下一步建议</b><span>先看「洞察」里的自动诊断，再来这里生成提问，AI 的回答会更有针对性。</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 一条龙 ============ -->
+<section class="page" id="page-pipeline">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">考研一条龙：从「要不要考」到「录取入学」共 8 个阶段。系统自动高亮当前阶段；每完成一个阶段请勾选保存。<b>如果你还没定专业，从阶段 02 开始，先去「选专业」页。</b></p>
+  </div>
+  <div class="card">
+    <div class="pl-timeline" id="plTimeline"></div>
+  </div>
+</section>
+
+<!-- ============ 选专业 ============ -->
+<section class="page" id="page-major">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">不确定怎么填？先用上面的<b> 30 秒向导</b>：从「高中文理」开始逐步回答，答完自动填好画像。也可以直接改左侧表单，右侧实时给出匹配的<b>专业方向 Top 5</b>。这是透明可解释的<b>规则匹配</b>，用来缩小范围——不是结论。选定方向后请用下方提示词咨询 AI，并核实当年招生目录。</p>
+  </div>
+    <div id="choiceBanner"></div>
+  <div class="wz-card" id="majorWizard">
+    <div class="wz-head"><h2>30 秒向导</h2><small id="wzStep"></small></div>
+    <div id="wzBody"></div>
+    <div class="wz-prog" id="wzProg"></div>
+    <div class="wz-foot">
+      <button class="wz-back" id="wzBack">← 上一步</button>
+      <button class="wz-back" id="wzSkip" style="color:#64748b">跳过向导，直接用下方画像 →</button>
+    </div>
+  </div>
+  <div class="major-wrap">
+    <div class="mform">
+      <h2>我的画像</h2>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="fld"><label>本科门类</label><select id="mUg"></select></div>
+        <div class="fld"><label>高中文理背景</label><select id="mHs"></select></div>
+        <div class="fld"><label>数学水平</label><select id="mMath"></select></div>
+        <div class="fld"><label>背诵能力</label><select id="mMem"></select></div>
+        <div class="fld"><label>编程 / 动手兴趣</label><select id="mCode"></select></div>
+        <div class="fld"><label>读研主要目的</label><select id="mGoal"></select></div>
+        <div class="fld"><label>竞争态度</label><select id="mRisk"></select></div>
+        <div class="fld"><label>能接受的跨考幅度</label><select id="mSpan"></select></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" id="majorReset">恢复默认画像</button><button class="btn sm" id="wzReopen">打开向导</button></div>
+    </div>
+    <div>
+      <div class="card" style="padding:14px 18px">
+        <div class="card-h" style="margin-bottom:8px"><h2 style="font-size:16px">匹配结果</h2><small id="majorCount"></small></div>
+        <div id="majorList"></div>
+      </div>
+      <div class="card" style="padding:14px 18px;margin-top:12px">
+        <div class="card-h" style="margin-bottom:8px"><h2 style="font-size:16px">深度咨询提示词</h2><small>画像 + Top5 自动拼装</small></div>
+        <pre class="prompt" id="majorPrompt"></pre>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:10px"><button class="copy" id="majorCopy">复制</button><span class="hint">发给任意 AI：让它结合最新招生目录帮你收窄到 3 个方向。</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 择校 ============ -->
+<section class="page" id="page-school">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">先在「选专业」定方向，再用本页收窄院校：<b>填条件 → 生成调研提示词问 AI → 数据填进对比表 → 按规则分冲稳保</b>。院校数据以研招网和院校官网为准，工具帮你的是结构化比对，不是替你查数。</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>我的筛选条件</h2><small>填完点生成，把提示词发给任意 AI 收集候选院校</small></div>
+    <div class="form-grid">
+      <div class="fld"><label>想去的城市（逗号分隔）</label><input type="text" id="scCity" placeholder="例：重庆, 成都, 武汉"></div>
+      <div class="fld"><label>学硕 / 专硕</label><select id="scType"><option>都看</option><option>只要学硕</option><option>只要专硕</option></select></div>
+      <div class="fld"><label>初试科目偏好</label><select id="scSub"><option>不限</option><option>不考数学</option><option>考数学（数一/数二/数三均可）</option><option>只要数二或数三</option><option>396 经济类联考</option><option>199 管理类联考</option></select></div>
+      <div class="fld"><label>数学水平</label><select id="scMath"></select></div>
+      <div class="fld"><label>学费预算</label><select id="scFee"><option>不限</option><option>学硕标准（约 0.8–1.2 万/年）</option><option>专硕可接受（1–3 万/年）</option><option>可接受 3 万以上/年</option></select></div>
+      <div class="fld"><label>本科背景（自动带入「选专业」画像）</label><select id="scUg"></select></div>
+    </div>
+    <button class="btn primary" id="btnSchoolPrompt" style="margin-top:10px">生成择校调研提示词</button>
+    <div id="schoolPromptBox" style="display:none;margin-top:12px">
+      <pre class="prompt" id="schoolPrompt"></pre>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:10px"><button class="copy" id="schoolCopy">复制</button><span class="hint">发给 AI，让它按表格输出候选校清单；网络说法必须标注「需核实」。</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>院校对比表</h2><small>AI 收集到的数据逐行填进来，存在本机，可随时增删</small></div>
+    <div class="form-grid">
+      <div class="fld"><label>学校 + 院系</label><input type="text" id="scName" placeholder="例：重庆邮电大学 计算机"></div>
+      <div class="fld"><label>城市</label><input type="text" id="scCity2" placeholder="例：重庆"></div>
+      <div class="fld"><label>专业 / 学硕专硕</label><input type="text" id="scMajor" placeholder="例：085404 专硕"></div>
+      <div class="fld"><label>近三年复试线</label><input type="text" id="scLine" placeholder="例：330 / 336 / 342"></div>
+      <div class="fld"><label>报录比</label><input type="text" id="scRatio" placeholder="例：5:1"></div>
+      <div class="fld"><label>统考名额（去推免后）</label><input type="text" id="scQuota"></div>
+      <div class="fld"><label>压分 / 歧视跨考口碑</label><select id="scDisc"><option>未核实</option><option>口碑正常</option><option>有压分说法</option><option>对跨考不友好</option></select></div>
+      <div class="fld"><label>我的档位</label><select id="scTier"><option>待定</option><option>冲</option><option>稳</option><option>保</option></select></div>
+    </div>
+    <div class="fld" style="margin-bottom:12px"><label>备注（复试科目、参考书等）</label><input type="text" id="scNote"></div>
+    <button class="btn primary" id="btnAddSchool">加入对比表</button>
+    <div style="overflow-x:auto"><table id="schoolTable"></table></div>
+  </div>
+  <div class="school-grid">
+    <div class="card">
+      <div class="card-h"><h2>冲 / 稳 / 保 怎么分档</h2><small>用「你的预估分」对比「近三年录取平均分」，不是复试线</small></div>
+      <table>
+        <tbody>
+        <tr><td class="t"><span class="tier c">冲</span></td><td>预估总分 ≥ 平均分 + 10 分，或名额少（≤5）、大小年明显的院校。冲的院校科目必须与另两档相同或相近，留调剂余地。</td></tr>
+        <tr><td class="t"><span class="tier s">稳</span></td><td>预估总分在平均分 ±8 分以内，报录比 ≤ 8:1，推免占比 ≤ 30%。这一档是你真正要赢的主战场。</td></tr>
+        <tr><td class="t"><span class="tier b">保</span></td><td>预估总分 ≥ 近三年录取最低分（不是复试线）但低于平均分；名额 ≥ 10、明确保护一志愿。保底校也要你真的愿意去。</td></tr>
+        <tr><td class="t">排除项</td><td>复试差额比例 &gt; 1.5:1 要谨慎；压分、不保护一志愿口碑坐实的直接排除（用调研提示词核实，别只听一个人说）。</td></tr>
+        <tr><td class="t">修正项</td><td>名额 &lt; 5 的按大一号难度算；复试占比 ≥ 50% 的，初试安全分要再上浮 5–10 分。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="school-grid two">
+      <div class="card">
+        <div class="card-h"><h2>学硕 vs 专硕</h2><small>按 2026 年前后普遍情况整理，个别院校有差异</small></div>
+        <table>
+          <thead><tr><th>维度</th><th>学硕</th><th>专硕</th></tr></thead>
+          <tbody>
+          <tr><td class="t">学制</td><td>3 年为主</td><td>2–3 年</td></tr>
+          <tr><td class="t">学费</td><td>0.8 万/年左右常见</td><td>1–3 万/年常见，部分更高</td></tr>
+          <tr><td class="t">外语</td><td>多考英语一</td><td>多考英语二</td></tr>
+          <tr><td class="t">数学</td><td>多考数一 / 数二</td><td>数二 / 数三 / 396，部分不考</td></tr>
+          <tr><td class="t">读博</td><td>可直博或申请考核，更顺</td><td>一般需另行考博</td></tr>
+          <tr><td class="t">调剂</td><td>学硕一般可调专硕</td><td>专硕名额多，校内调剂有限</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>初试科目组合速查</h2><small>决定难度与调剂空间的核心选择</small></div>
+        <table>
+          <tbody>
+          <tr><td class="t">11408</td><td>英一 + 数一 + 408，顶尖院校计算机学硕常见，难度最高，调剂面最宽</td></tr>
+          <tr><td class="t">22408</td><td>英二 + 数二 + 408，多数 0854 电子信息专硕的组合</td></tr>
+          <tr><td class="t">自命题</td><td>英二 + 数二 + 1–2 门专业课，必须先定院校再定书单</td></tr>
+          <tr><td class="t">396 组</td><td>396 经济类联考 + 431/432 等，金融 / 应统常见，数学要求低于数三</td></tr>
+          <tr><td class="t">199 组</td><td>199 管综 + 英二，初试不考政治与专业课，竞争白热化</td></tr>
+          <tr><td class="t">不考数学</td><td>政治 + 外语 + 两门专业课，文教 / 法学 / 马理论等，拼背诵与公共课</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 资料与节点 ============ -->
+<section class="page" id="page-resources">
+  <div class="card">
+    <div class="card-h"><h2>资料怎么配</h2><small>按方向四类配齐，宁少而精，不多而杂</small></div>
+    <table>
+      <thead><tr><th>类别</th><th>配什么</th><th>要点</th></tr></thead>
+      <tbody>
+        <tr><td class="t">主线教材</td><td>主科与专业课各 1 套教材 + 1 套配套题</td><td>跟定一位老师，不要同时跟两个</td></tr>
+        <tr><td class="t">历年真题</td><td>目标科目近 10–15 年真题</td><td>10 月后按年份限时整卷，留近三年模考</td></tr>
+        <tr><td class="t">词汇 / 背诵</td><td>词汇书或背词 App + 背诵手册</td><td>每天 30 分钟滚动到考前</td></tr>
+        <tr><td class="t">政治</td><td>教材 + 选择题集 + 考前卷（如科目含政治）</td><td>9 月后启动即可</td></tr>
+        <tr><td class="t">工具与习惯</td><td>纸质错题本（按科目分）、A4 白纸、计时器</td><td>本页计时器代替手机，避免分心</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">具体书单因方向而异；作者案例（计算机方向）的完整资料清单在「案例演示」页。确认方向后，用下方提示词问 AI 要一份你方向的书单。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>考点情报 · 近三年真题分布</h2><small>出现 ≥3 次＝高频必背；1–2 次＝一般；从未出现＝可跳过</small></div>
+    <div class="form-grid">
+      <div class="fld"><label>科目</label><input type="text" id="kpSub" placeholder="例：数学"></div>
+      <div class="fld" style="grid-column:span 2"><label>章节 / 考点</label><input type="text" id="kpCh" placeholder="例：中值定理"></div>
+      <div class="fld"><label>近 3 年出现次数</label><input type="number" id="kpN" min="0" max="9" value="0"></div>
+    </div>
+    <button class="btn primary" id="btnAddKp">记一条</button>
+    <div style="overflow-x:auto"><table id="kpsTable"></table></div>
+    <div style="margin-top:12px"><button class="btn" id="btnKpPrompt">生成划重点提示词</button> <span class="hint">把上面的分布表发给 AI：分三档清单 + 背诵版 + 文字版思维导图。</span></div>
+    <div id="kpPromptBox" style="display:none;margin-top:12px"><pre class="prompt" id="kpPrompt"></pre><div style="margin-top:10px"><button class="copy" id="kpCopy">复制</button></div></div>
+  </div>
+</section>
+
+<!-- ============ 资料库 ============ -->
+<section class="page" id="page-library">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">把复习资料收进来，统一管理：<b>粘贴文本或上传 .txt / .md / .docx</b>（Word 正文自动提取，全部存本机）。资料较长时 AI 一次读不完，工具会把内容拼进整理提示词，<b>复制发给 AI 后把整理结果贴回来保存</b>，形成你自己的资料库。PDF 与扫描件请复制文字后粘贴。</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>添加资料</h2><small id="libStatus">支持粘贴 / .txt / .md / .docx</small></div>
+    <div class="fld" style="margin-bottom:10px"><label>标题（不填自动用文件名）</label><input type="text" id="libTitle" placeholder="例：数据结构 第 3 章老师课件"></div>
+    <div class="fld" style="margin-bottom:10px"><label>粘贴资料文本</label><textarea id="libText" style="min-height:110px" placeholder="把课件、讲义、笔记的文字直接粘贴到这里"></textarea></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label class="btn sm" style="cursor:pointer;margin:0">上传文件（.txt / .md / .docx）<input type="file" id="libFile" accept=".txt,.md,.markdown,.docx,text/plain" hidden></label>
+      <span class="hint" style="margin:0" id="libFileHint"></span>
+      <button class="btn primary" id="btnLibSave" style="margin-left:auto">保存到资料库</button>
+    </div>
+    <div id="libPreviewBox"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>我的资料</h2><small id="libCount"></small></div>
+    <div id="libList"></div>
+  </div>
+</section>
+
+<!-- ============ 案例演示 ============ -->
+<section class="page" id="page-demo">
+  <div class="card" style="padding:16px 20px">
+    <p class="hint">这是作者本人的完整案例：<b>目标中国矿业大学（徐州）085411 大数据技术与工程 · 数学二 + 英语二 + 政治 + 408 统考</b>。下面的目标、分值结构、周课表模板、资料清单与备考节点，就是工作台承载一个真实目标的样子。你确认自己的方向后，把对应内容换成你自己的即可。</p>
+  </div>
+  <div class="hero">
+    <div class="count">
+      <div class="lab">Countdown to 初试</div>
+      <div class="num" id="days">--</div>
+      <div class="sub" id="daynote">预计 2027 年 12 月 25 日（以教育部公告为准）</div>
+      <div class="bar-mini"><i id="yearbar" style="width:0%"></i></div>
+      <div class="sub" style="margin-top:8px" id="yearpct">备考周期进度 0%</div>
+      <div class="nowphase" id="nowphase"></div>
+      <div class="stats">
+        <div class="stat"><b id="c-total">370</b><span>目标总分</span></div>
+        <div class="stat"><b id="c-task">61</b><span>规划任务</span></div>
+        <div class="stat"><b id="c-done">0</b><span>已完成</span></div>
+      </div>
+    </div>
+
+    <div class="targets">
+      <div class="card-h" style="margin-bottom:6px">
+        <h2>目标分数与进度</h2>
+        <small>分数可直接点击修改，自动保存</small>
+      </div>
+      <div class="tgrid">
+        <div class="titem"><i class="dot" style="background:var(--math)"></i><span class="n">数学二</span><input id="s-math" type="number" min="0" max="150" value="120"></div>
+        <div class="titem"><i class="dot" style="background:var(--en)"></i><span class="n">英语二</span><input id="s-en" type="number" min="0" max="100" value="75"></div>
+        <div class="titem"><i class="dot" style="background:var(--pol)"></i><span class="n">政治</span><input id="s-pol" type="number" min="0" max="100" value="70"></div>
+        <div class="titem"><i class="dot" style="background:var(--ds)"></i><span class="n">408 统考</span><input id="s-ds" type="number" min="0" max="150" value="105"></div>
+      </div>
+      <div class="total-line"><span>目标总分（按 500 分制）</span><b id="stotal">370</b></div>
+      <div class="attention" style="margin-top:10px;font-size:12.5px;color:#1e40af;background:#eef2fb;border-radius:8px;padding:9px 11px;line-height:1.8">
+        <div>已确认：中国矿业大学（徐州）计算机科学与技术学院 · 085411 大数据技术与工程 · 数学二 + 408 统考。</div>
+        <div style="margin-top:4px">待核对：① 2028 年招生目录（每年 9 月发布，科目可能微调）</div>
+        <div style="padding-left:52px">② 近三年复试线与拟录取名单</div>
+        <div style="padding-left:52px">③ 复试科目与参考书</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>408 分值结构</h2><small>时间分配按分值走，不按喜好在某一科上过度投入</small></div>
+    <table>
+      <thead><tr><th>科目</th><th>分值</th><th>占比</th><th>建议时间占比</th><th>特点</th></tr></thead>
+      <tbody>
+        <tr><td>数据结构</td><td class="mono">45</td><td class="mono">30%</td><td class="mono">30%</td><td>算法设计题 15 分左右，手写代码，最吃基础</td></tr>
+        <tr><td>计算机组成原理</td><td class="mono">45</td><td class="mono">30%</td><td class="mono">30%</td><td>概念细、计算多（Cache、浮点、地址），最容易被低估</td></tr>
+        <tr><td>操作系统</td><td class="mono">35</td><td class="mono">23%</td><td class="mono">22%</td><td>PV 操作和地址转换是固定大题，套路性强</td></tr>
+        <tr><td>计算机网络</td><td class="mono">25</td><td class="mono">17%</td><td class="mono">18%</td><td>记忆量大但难度最低，11 月后再发力也来得及</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">选择题 40 题共 80 分，综合应用题 7 题共 70 分。得选择题者得 408，选择题靠细碎知识点的重复记忆。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>新功能 × 这个案例，演示时直接看</h2><small>点「装载演示数据」，择校 / 考点情报 / 资料库立刻有真实内容</small></div>
+    <div class="demo-grid">
+      <div class="dg"><b>择校：把方向落成冲稳保</b><p>用「择校」页条件筛选（徐州 / 专硕 / 数二）生成调研提示词，对比表装入 <em>矿大 085411（冲）· 江苏师大 085404（稳）· 淮阴工学院 085404（保）</em>，每所带复试线、报录比和统考名额，数据标注以官网为准。</p></div>
+      <div class="dg"><b>考点情报：408 只保高频</b><p>近三年出现次数记进考点表：<em>Cache 映射、PV 操作、子网划分、算法设计各 3 次</em> 全部标「高频必背」，11 月后集中火力；1–2 次的按一般关注处理，省下的时间给数学。</p></div>
+      <div class="dg"><b>资料库：课件变知识点</b><p>把老师的「组成原理第 3 章课件」收进资料库，一键生成「知识点清单」提示词发 AI，结果贴回保存——考前翻的就是自己的整理版，不再翻厚教材。</p></div>
+      <div class="dg"><b>搭子与提醒：防假努力</b><p>助手「学习搭子」每晚三问复盘；「状态拆解」把焦虑拆成小问题；洞察页自动抓<em>「专注够但零做题」的假努力</em>；提示词库新增 6 个分类 20 条，覆盖择校、划重点、复试调剂、情绪管理。</p></div>
+    </div>
+    <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="btn primary" id="btnLoadDemo">一键装载演示数据</button>
+      <button class="btn sm danger" id="btnClearDemo">清除演示数据</button>
+      <span class="hint" style="margin:0">演示数据为虚构示例，仅用于展示功能效果；装载会覆盖择校对比表 / 考点情报 / 资料库的现有内容。</span>
+    </div>
+  </div>
+
+
+  <div class="card">
+    <div class="card-h"><h2>案例的资料清单</h2><small id="resCount">已备齐 0 / 0</small></div>
+    <div class="res-grid" id="resList"></div>
+    <p class="hint" style="margin-top:12px">书单只列通用名称，具体版次以当年出版为准。资料越多越容易一本都做不完。</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>关键节点</h2><small>日期为历年规律，以中国研究生招生信息网公告为准</small></div>
+    <div id="timeline"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>学期模板（3–6 月、9–12 月）</h2><small>有课的白天按实际课表替换，其余时段照此执行</small></div>
+    <table>
+      <thead><tr><th>时段</th><th>周一至周五</th><th>周六</th><th>周日</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="t">07:00–08:00</td>
+          <td><span class="slot e">英语词汇 40 分钟 + 长难句 1 句</span></td>
+          <td><span class="slot e">英语词汇 + 本周错词回顾</span></td>
+          <td><span class="slot r">睡到自然醒，补觉</span></td>
+        </tr>
+        <tr>
+          <td class="t">08:00–12:00</td>
+          <td><span class="slot g">本科课程 / 空课补数学二</span></td>
+          <td><span class="slot m">数学二 整卷限时 3 小时</span></td>
+          <td><span class="slot r">本周复盘 + 下周计划</span></td>
+        </tr>
+        <tr>
+          <td class="t">14:00–17:00</td>
+          <td><span class="slot m">数学二：看课 + 做题</span></td>
+          <td><span class="slot d">408 两科连做（按轮转表）</span></td>
+          <td><span class="slot g">机动 / 补欠账</span></td>
+        </tr>
+        <tr>
+          <td class="t">19:00–21:30</td>
+          <td><span class="slot d">408：教材 + 代码 / 计算</span></td>
+          <td><span class="slot d">408 真题或大题专项</span></td>
+          <td><span class="slot e">英语阅读精读 2 篇</span></td>
+        </tr>
+        <tr>
+          <td class="t">22:00–22:30</td>
+          <td><span class="slot r">错题整理 + 每日复盘</span></td>
+          <td><span class="slot r">错题整理 + 复盘</span></td>
+          <td><span class="slot r">早点睡</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>暑假模板（7–8 月）</h2><small>全天可支配，这是拉开差距的 60 天</small></div>
+    <table>
+      <thead><tr><th>时段</th><th>内容</th><th>要点</th></tr></thead>
+      <tbody>
+        <tr><td class="t">07:00–08:00</td><td><span class="slot e">英语词汇 + 长难句</span></td><td>固定动作，不占脑力</td></tr>
+        <tr><td class="t">08:30–11:30</td><td><span class="slot m">数学二 强化课 + 配套题</span></td><td>上午做最难的科目，3 小时不打断</td></tr>
+        <tr><td class="t">14:00–17:00</td><td><span class="slot d">408 两科轮转（见下方轮转表）</span></td><td>组成原理的题必须动笔算，不能只看</td></tr>
+        <tr><td class="t">19:00–20:30</td><td><span class="slot d">408 选择题刷题 + 订正</span></td><td>当天错题当天订正，不留到第二天</td></tr>
+        <tr><td class="t">20:40–21:40</td><td><span class="slot e">英语阅读精读</span></td><td>9 月后这段改成政治强化课</td></tr>
+        <tr><td class="t">22:00–22:30</td><td><span class="slot r">复盘 + 明日清单</span></td><td>把明天的第一件事写出来</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>408 四科轮转安排</h2><small>四科同时推会互相挤，按天轮转、每科固定节奏更稳</small></div>
+    <table>
+      <thead><tr><th>时间</th><th>科目</th><th>任务形态</th></tr></thead>
+      <tbody>
+        <tr><td class="t">周一</td><td>数据结构</td><td>看一章 + 手写 2 道算法题</td></tr>
+        <tr><td class="t">周二</td><td>计算机组成原理</td><td>看一节 + 课后计算题 10 道</td></tr>
+        <tr><td class="t">周三</td><td>操作系统</td><td>看一章 + PV / 地址转换题各 2 道</td></tr>
+        <tr><td class="t">周四</td><td>计算机网络</td><td>看一章 + 选择题 20 道</td></tr>
+        <tr><td class="t">周五</td><td>薄弱科目</td><td>按本周错题分布，补最差的那一科</td></tr>
+        <tr><td class="t">周六</td><td>真题 / 综合</td><td>整卷或大题专项，限时完成</td></tr>
+        <tr><td class="t">周日</td><td>复盘</td><td>错题重做 + 下周排程</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">数据结构与组成原理各占 45 分，基础阶段优先；操作系统 35 分放暑假；计算机网络 25 分可以放到 10 月后集中突破。</p>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <p>本页为本地单文件应用，勾选与复盘内容只保存在当前浏览器（localStorage），不上传任何服务器。换设备或清理浏览器数据会丢失，重要内容请另行备份。</p>
+  <p>考研初试时间、报名时间以中国研究生招生信息网及目标院校研究生院公告为准；目标分数与阶段划分为经验性建议，请按自身基础和院校要求调整。</p>
+</footer>
+
+<script>
+/* ================= 数据 ================= */
+var PHASES = [
+  {id:'p0', name:'阶段 0 · 情报与奠基', period:'2026.12 – 2027.02', goal:'把矿大的科目、数据和参考书核清楚，同时启动数学二与 408 第一科'},
+  {id:'p1', name:'阶段 1 · 基础', period:'2027.03 – 2027.06', goal:'数学二过完一轮；408 完成数据结构与组成原理两科，共 90 分'},
+  {id:'p2', name:'阶段 2 · 强化', period:'2027.07 – 2027.09', goal:'408 四科全部过完并进入题型训练；数学强化；政治启动'},
+  {id:'p3', name:'阶段 3 · 真题冲刺', period:'2027.10 – 2027.11', goal:'408 与数学真题限时二刷，每周全真模考，完成报名确认'},
+  {id:'p4', name:'阶段 4 · 考前', period:'2027.12', goal:'四科只做错题与默写，把状态和作息调到考试节奏'}
+];
+
+var TASKS = [
+  /* ---- 阶段 0：情报与奠基 ---- */
+  {id:'t01', p:'p0', s:'info', t:'核对矿大 2027 年招生目录中 085411 的初试科目', d:'确认数学二、英语二、408 三科代码，作为 2028 年目录发布前的依据'},
+  {id:'t02', p:'p0', s:'info', t:'收集矿大 085411 近三年复试线与拟录取名单', d:'重点看录取最低分、平均分、招生人数变化，判断安全分'},
+  {id:'t03', p:'p0', s:'info', t:'确认复试科目与参考书', d:'矿大计算机类复试通常含专业笔试与综合面试，具体科目以学院当年复试细则为准'},
+  {id:'t04', p:'p0', s:'info', t:'找矿大计算机学院导师方向，判断是否偏矿业/工业大数据', d:'这直接决定复试时你的研究兴趣怎么讲，也影响专业课之外的准备'},
+  {id:'t05', p:'p0', s:'ds', t:'408 裸做一套真题（限时 3 小时）', d:'不查书，记录数据结构、组成原理、操作系统、网络各自得分，作为起点'},
+  {id:'t06', p:'p0', s:'math', t:'数学二 高数上册过一遍教材', d:'极限与连续、一元微分、一元积分，先把定义看懂，不刷题'},
+  {id:'t07', p:'p0', s:'en', t:'英语二 核心词第一轮（每天 100 词）', d:'这一轮只要求见词识义，不纠结拼写'},
+  {id:'t08', p:'p0', s:'en', t:'长难句语法体系过一遍', d:'句法成分、从句、非谓语，阅读提速的地基'},
+  {id:'t09', p:'p0', s:'ds', t:'补 C 语言基础', d:'指针、结构体、数组、递归、malloc，408 数据结构算法题全靠它'},
+  {id:'t10', p:'p0', s:'ds', t:'数据结构：绪论 + 线性表', d:'顺序表与链表的插入删除必须能手写，408 算法题常从这里出'},
+  {id:'t11', p:'p0', s:'info', t:'保住本科绩点，评估专业课不挂科', d:'复试要交成绩单，跨考最忌成绩单上出现挂科'},
+  {id:'t12', p:'p0', s:'info', t:'建立 408 四科各一本错题本', d:'四科错因差异很大，混在一起记等于没记'},
+
+  /* ---- 阶段 1：基础 ---- */
+  {id:'t13', p:'p1', s:'math', t:'高数上册 基础课 + 课后题', d:'每章课后题做完，错题当天进错题本'},
+  {id:'t14', p:'p1', s:'math', t:'高数下册：多元微分 + 二重积分', d:'数二不考三重积分、曲线曲面积分、级数，按大纲直接砍掉'},
+  {id:'t15', p:'p1', s:'math', t:'线性代数全册基础', d:'行列式、矩阵、向量、方程组、特征值、二次型，六章一条线'},
+  {id:'t16', p:'p1', s:'math', t:'基础阶段错题本第一轮整理', d:'按错因归类而不是按章节，才能看出系统性弱点'},
+  {id:'t17', p:'p1', s:'ds', t:'数据结构：栈、队列、串', d:'栈的应用（表达式求值、递归）、循环队列判空判满、KMP 的 next 数组'},
+  {id:'t18', p:'p1', s:'ds', t:'数据结构：树与二叉树', d:'四种遍历的递归与非递归、线索二叉树、哈夫曼编码、二叉排序树与平衡树'},
+  {id:'t19', p:'p1', s:'ds', t:'数据结构：图', d:'邻接矩阵与邻接表、DFS/BFS、最小生成树、最短路、拓扑排序与关键路径'},
+  {id:'t20', p:'p1', s:'ds', t:'数据结构：查找与排序', d:'折半查找、B 树与哈希、各类排序的过程与稳定性、复杂度对比'},
+  {id:'t21', p:'p1', s:'co', t:'组成原理：数据表示与运算', d:'原码补码移码、IEEE 754 浮点、定点乘除、溢出判断，这部分计算题必须动笔'},
+  {id:'t22', p:'p1', s:'co', t:'组成原理：存储系统', d:'Cache 三种映射与命中率计算、主存容量扩展、虚拟存储与 TLB，408 最爱的计算题来源'},
+  {id:'t23', p:'p1', s:'co', t:'组成原理：指令系统', d:'寻址方式、指令格式、扩展操作码、CISC 与 RISC 对比'},
+  {id:'t24', p:'p1', s:'co', t:'组成原理：CPU 与流水线', d:'数据通路、控制器、指令周期、流水线冲突与加速比计算'},
+  {id:'t25', p:'p1', s:'en', t:'核心词第二轮 + 熟词僻义', d:'第二轮要求能在真题句子里说出意思'},
+  {id:'t26', p:'p1', s:'en', t:'2010–2015 英语二阅读精读（每篇 3 遍）', d:'第一遍做题，第二遍逐句翻译，第三遍分析选项设置'},
+  {id:'t27', p:'p1', s:'en', t:'每天 2 句长难句拆解', d:'拆主干、标修饰、写直译，积累到 100 句阅读会明显变顺'},
+  {id:'t28', p:'p1', s:'info', t:'期末周：保本科课程，暂停新增任务', d:'这两周只维持词汇与错题复习'},
+
+  /* ---- 阶段 2：强化 ---- */
+  {id:'t29', p:'p2', s:'os', t:'操作系统：进程与线程', d:'五状态转换、调度算法计算、死锁四个必要条件与银行家算法'},
+  {id:'t30', p:'p2', s:'os', t:'操作系统：同步与互斥', d:'PV 操作、信号量、生产者消费者、读者写者、哲学家进餐，408 固定大题'},
+  {id:'t31', p:'p2', s:'os', t:'操作系统：内存管理', d:'分页分段、页表与多级页表、地址转换全过程、虚拟存储与页面置换算法'},
+  {id:'t32', p:'p2', s:'os', t:'操作系统：文件系统与 IO 管理', d:'目录结构、文件分配方式、磁盘调度算法、IO 控制方式'},
+  {id:'t33', p:'p2', s:'net', t:'网络：体系结构与数据链路层', d:'OSI 与 TCP/IP 分层、封装解封装、CSMA/CD、以太网帧、交换机与网桥'},
+  {id:'t34', p:'p2', s:'net', t:'网络：网络层', d:'IPv4 分组、子网划分与 CIDR、ARP、ICMP、路由协议与路由表计算'},
+  {id:'t35', p:'p2', s:'net', t:'网络：传输层与应用层', d:'TCP 三次握手四次挥手、拥塞控制、UDP、DNS/HTTP/DHCP 的工作过程'},
+  {id:'t36', p:'p2', s:'ds', t:'数据结构算法设计专项（每天手写 1 题）', d:'白纸限时 15 分钟，写完逐行对照标准答案，重点练单链表、树、图的应用'},
+  {id:'t37', p:'p2', s:'co', t:'组成原理大题专项', d:'Cache 命中率、地址位数、流水线加速比、指令执行周期，四类计算各刷 20 道'},
+  {id:'t38', p:'p2', s:'math', t:'数学二 强化课 + 660/880 一刷', d:'强化重点是题型识别，不是题量堆砌'},
+  {id:'t39', p:'p2', s:'math', t:'数学二 真题 2010–2015 一刷（限时 3 小时）', d:'整卷做，做完立刻订正，一周后再做一遍错题'},
+  {id:'t40', p:'p2', s:'en', t:'2016–2020 阅读 + 完型 + 新题型', d:'英语二新题型以多项对应和小标题匹配为主'},
+  {id:'t41', p:'p2', s:'en', t:'作文素材库：大小作文各 10 篇框架', d:'背句型骨架和主题词块，不背整篇'},
+  {id:'t42', p:'p2', s:'pol', t:'政治强化课 + 1000 题一刷', d:'马原先理解，毛中特史纲靠时间线，只做选择题'},
+  {id:'t43', p:'p2', s:'info', t:'暑期总复盘：408 四科正确率基线', d:'记录四科选择题正确率，作为 10 月后判断进步的基准'},
+
+  /* ---- 阶段 3：真题冲刺 ---- */
+  {id:'t44', p:'p3', s:'ds', t:'408 真题 2009–2023 一刷（按年份限时 3 小时）', d:'严格按考试时间做，做完统计四科各自失分'},
+  {id:'t45', p:'p3', s:'ds', t:'408 真题二刷（只做错题与不确定题）', d:'二刷目标是能在 150 分钟内做完并留 20 分钟检查'},
+  {id:'t46', p:'p3', s:'ds', t:'408 选择题专项（每天 20 题）', d:'40 题 80 分是 408 的基本盘，错题必须回到教材原句'},
+  {id:'t47', p:'p3', s:'co', t:'408 综合大题专项（七道大题按科目拆）', d:'算法题、Cache、PV、子网划分是每年必考的四类大题'},
+  {id:'t48', p:'p3', s:'math', t:'数学二 真题 2016–2023 二刷', d:'二刷要求 120 分钟内做完，留 20 分钟检查'},
+  {id:'t49', p:'p3', s:'math', t:'模拟卷 8 套 + 错题回炉', d:'模拟卷只练节奏和心态，分数不作为判断依据'},
+  {id:'t50', p:'p3', s:'en', t:'英语二 真题二刷 + 作文成稿 15 篇', d:'成稿要能默写，每篇控制在 25 分钟内写完'},
+  {id:'t51', p:'p3', s:'pol', t:'背诵手册 + 肖八选择题', d:'选择题错题回到知识点，不要只记答案'},
+  {id:'t52', p:'p3', s:'pol', t:'时政专题 + 主观题答题框架', d:'背框架和关键词，考场按材料补'},
+  {id:'t53', p:'p3', s:'info', t:'网上报名 + 网上确认（10 月至 11 月初）', d:'报考点按户籍或学籍选择，信息反复核对'},
+  {id:'t54', p:'p3', s:'info', t:'每周六全真模考（上午数学、下午 408）', d:'完全按考试时间，包括午休，练的是体力分配'},
+  {id:'t55', p:'p3', s:'info', t:'408 高频考点默写（合书复述）', d:'每科整理一张 A4 纸的知识框架，合上书能复述出来'},
+
+  /* ---- 阶段 4：考前 ---- */
+  {id:'t56', p:'p4', s:'ds', t:'408 错题三刷 + 四科框架默写', d:'考前只做错过两次以上的题，新题不碰'},
+  {id:'t57', p:'p4', s:'math', t:'数学二 错题 + 公式默写', d:'把常用公式和易错结论默写一遍，比再做新题有用'},
+  {id:'t58', p:'p4', s:'en', t:'作文默写 + 真题回顾', d:'保持手感即可，不再做新阅读'},
+  {id:'t59', p:'p4', s:'pol', t:'肖四主观题背诵', d:'按专题背，能用自己的话复述才算背会'},
+  {id:'t60', p:'p4', s:'info', t:'打印准考证、订酒店、提前看考场', d:'算清路上时间，考试当天不要临时找路'},
+  {id:'t61', p:'p4', s:'info', t:'考后估分 + 复试与调剂预案', d:'估分后立刻准备复试材料，别等出分再动'}
+];
+
+var SNAME = {math:'数学', en:'英语', pol:'政治', ds:'数据结构', co:'组成原理', os:'操作系统', net:'计算机网络', info:'规划'};
+
+var PROMPTS = [
+  /* ---- 择校情报 ---- */
+  {c:'择校情报', t:'候选院校清单生成', use:'择校第一步：收集候选池', body:
+'请作为考研择校顾问，按我的条件推荐候选院校。\n我的条件：本科门类【】，数学水平【1–5】，想去的城市【】，学硕/专硕【】，初试科目偏好【如不考数学 / 数二 / 396】，学费预算【】。\n请输出 8–12 所院校，表格列：学校与院系、城市、专业代码、近三年复试线、报录比、统考名额（去推免后）、初试科目、学费、是否保护一志愿。\n要求冲稳保各至少 2 所并说明依据；每项数据标注来源类型；网络说法标「需核实」；查不到写「查不到」，禁止编造。' },
+
+  {c:'择校情报', t:'压分与歧视跨考调研', use:'入围院校逐一排查', body:
+'我想核实【学校 + 专业】是否存在压分或不保护一志愿的情况。\n请告诉我：\n1）「压分」通常怎么表现（专业课平均分异常低、复试线恰好等于国家线但调剂名额多）；\n2）应该去查哪些公开数据来验证（拟录取名单、专业课成绩分布、调剂名额占比）；\n3）可以问在读学长学姐的 5 个具体问题；\n4）哪些信号出现就该排除。\n不要直接下结论说某校一定压分，只给核实方法和判断标准。' },
+
+  {c:'择校情报', t:'报录比与复试线三年解读', use:'拿到数据后分析', body:
+'以下是【学校 + 专业】近三年数据：【年份、复试线、录取最低分、平均分、录取人数、推免人数、报考人数】。\n请分析：分数线趋势（涨跌与大小年）、扩招还是缩招、推免是否挤压统考名额、复试刷人比例，并按「冲 / 稳 / 保」给出定位建议（我的预估分【】）。\n数据不足的地方说明还缺什么，不要估算。' },
+
+  /* ---- 划重点 ---- */
+  {c:'划重点', t:'真题考点分布分析', use:'翻完一遍近三年真题后', body:
+'这是我的近三年真题考点分布记录：\n【科目 / 考点：出现次数，逐行列出】\n我的情况：数学基础较弱、时间紧，优先投入产出比。\n请：1）分成「高频必背 / 一般关注 / 可以跳过」三档并说明理由；2）高频考点给一句话核心结论 + 常考题型；3）需要背的部分改写成背诵版；4）明确标注「不用看」的内容帮我省时间。' },
+
+  {c:'划重点', t:'教材压缩成背诵版', use:'教材太厚啃不动时', body:
+'请把【科目】【章节】压缩成背诵版。\n输入：【粘贴教材章节内容或要点】\n输出：\n1）考点清单（每条一句话，标页码或小节号方便回查）；\n2）背诵版：口诀 / 框架句 / 对比表格，能直接背；\n3）历年常考角度与题型；\n4）哪些内容属于了解即可、可以不背。\n忠于我给的原文，不要新增教材里没有的考点。' },
+
+  {c:'划重点', t:'文字版思维导图', use:'章节学完之后', body:
+'请用文字版思维导图梳理【科目】【章节】。\n输出层级缩进的大纲：一级模块 → 二级考点 → 三级关键词，每条不超过 15 字。\n在最后单列：本章 3 个最可能出大题的位置 + 2 个易混点。\n这是我已学过的内容线索：【列出我掌握的小节】。' },
+
+  /* ---- 学科辅助 ---- */
+  {c:'学科辅助', t:'数学基础补课链', use:'基础很弱、不知从哪补起时', body:
+'我的数学基础：高考数学约【】分 / 现在的状况【如实描述】。目标考【数一/数二/数三】。\n请设计一条从我能懂的地方开始的最小补课路径：\n1）先列出必须会的前置知识（初中 / 高中衔接内容）；\n2）按「能听懂 → 会模仿 → 能独立做」三步给每个前置知识配一个检验标准；\n3）然后进入考研基础阶段，给出前 4 周的具体任务（写到页码和题号）；\n4）标记哪些内容可以暂时跳过，等用到再补。\n要求现实可行，不要按理想基础设计。' },
+
+  {c:'学科辅助', t:'复试英语口语陪练', use:'初试后到复试前', body:
+'请扮演目标院校的复试英语面试官。\n我的专业背景：【本科专业 + 报考专业】。\n第一轮：请用英文问我 5 个常见复试问题（自我介绍之外：为什么选这个专业、读研计划、兴趣爱好、毕业设计等），一次问一个，等我用英文回答后再追问或换题。\n每轮回答后：1）指出语法与用词问题（不超过 3 处）；2）给一个更地道的表达版本；3）告诉我这个回答在面试官耳中的印象分。\n最后汇总一份我的高频错误清单和 20 个必备表达。' },
+
+  {c:'学科辅助', t:'政治背诵口诀生成', use:'大段内容背不动时', body:
+'请把下面这段考研政治内容改成好背的版本：【粘贴大段内容】。\n输出：\n1）口诀版：每条口诀对应的原文要点，逐条对照；\n2）框架版：按「总-分」结构缩成 5 句以内；\n3）关键词串联：把必答关键词编成一句话；\n4）自测：3 个填空题检验我是否真的记住了。\n口诀要顺口但不歪曲原意，主观题作答时仍需展开为完整表述。' },
+
+  {c:'学科辅助', t:'专业课框架 + 院校风格模拟题', use:'专业课开始复习前与强化后', body:
+'我的目标院校【】，专业课【科目与代码】，参考书【书名版本】。\n第一阶段请：1）把参考书整理成复习框架（章 → 节 → 高频考点，标出建议投入星级）；2）说明这门课常见的题型结构。\n第二阶段（我学完一轮后）请：按该校历年出题风格出 2 套模拟题（名词解释 / 简答 / 计算 / 论述按该校比例），先只给题目，等我作答后再给采分点批改。\n历年风格不确定的地方标注「需用真题核实」。' },
+
+  {c:'学科辅助', t:'文科答题结构训练', use:'名词解释 / 简答 / 论述专项', body:
+'请训练我的【科目】主观题答题结构。\n题目：【名词解释 / 简答 / 论述题】\n我的回答：【粘贴】\n请：1）按该题型的标准结构（名词解释：定义-内涵-外延-例子；简答：要点-展开-小结；论述：论点-论据-结构-升华）逐项检查我的回答缺了什么；\n2）给一份满分结构模板并标注每部分建议字数与时间；\n3）指出我的语言里「不学术」的表述并替换；\n4）出一道同结构变式题让我再练。' },
+
+  {c:'学科辅助', t:'代码调试与算法思路', use:'写代码卡住 / 报错时', body:
+'这段代码有问题：【粘贴代码与报错信息或错误现象】。\n请：1）先指出 bug 在哪一行、为什么错（不要直接给正确代码）；\n2）给一个最小修改方案；\n3）解释这个问题背后的知识点，我以后怎么避免；\n4）出 1 道同类型的小练习。\n如果我的算法思路本身是错的，请先指出思路问题，再谈实现。' },
+
+  /* ---- 模考批改 ---- */
+  {c:'模考批改', t:'主观题采分点批改', use:'模拟卷主观题对答案时', body:
+'这是我的主观题作答。\n题目：【题目与分值】\n标准答案或参考要点：【粘贴】\n我的回答：【粘贴】\n请按「要点有没有写全」批改：\n1）列出答案应包含的全部采分点，逐项标注：我写到了 / 写偏了 / 漏了；\n2）估算本题得分与失分原因；\n3）给出补全后的满分版本（保留我的表述习惯）；\n4）总结这类题的答题模板，让我下次直接套。' },
+
+  {c:'模考批改', t:'限时训练安排', use:'周测 / 模考节奏设计', body:
+'请帮我设计一次限时训练：科目【】，目标【练速度 / 练正确率 / 全真模考】。\n我的现状：正确率【】%，上次用时【】。\n请给出：1）题量与时间分配表（每部分几分钟，卡题怎么取舍）；\n2）训练时的记录项（我该记下哪些数据回来分析）；\n3）做完全真模考后，请按「分值 × 失分类型」给我 2 个最值得集中补的板块。' },
+
+  /* ---- 复试与调剂 ---- */
+  {c:'复试与调剂', t:'中英文自我介绍打磨', use:'初试后马上开始', body:
+'请帮我打磨复试自我介绍。\n我的素材：本科专业【】、报考专业【】、绩点排名【】、项目或竞赛【】、跨考理由【】。\n请分别生成：1）中文版（1 分钟，约 300 字）与 3 分钟版；2）英文版（1 分钟）。\n要求：开头用一句话让人记住我；突出与报考方向相关的经历；诚实不夸大；每版后面标注面试官最可能追问的 3 个问题。' },
+
+  {c:'复试与调剂', t:'面试追问模拟', use:'自我介绍定稿后', body:
+'请扮演【院校 + 专业】的复试面试官，针对我的自我介绍和材料进行追问模拟。\n我的自我介绍：【粘贴】\n规则：一次问一个问题（专业问题为主，穿插 1 个英文问题），我回答后你先简评（好/一般/有漏洞），再追问或换题。\n全部结束后输出：1）我答得最差的 3 个问题；2）每个问题的回答框架；3）面试官视角的印象总结。' },
+
+  {c:'复试与调剂', t:'调剂信息与邮件模板', use:'出分后擦线情况下', body:
+'我考【专业，科目组合】，预估【】分，去年国家线约【】分。\n请：1）告诉我调剂系统开放前后各应该做什么（时间线）；\n2）列出找调剂信息的渠道清单（研招网、院校研招办电话、复试名单缺额等），并说明每条渠道怎么用；\n3）给一封给院校研招办的咨询邮件模板（中文，礼貌简洁，留空让我填）；\n4）提醒 3 个调剂常见坑（只盯名校、材料拖到最后、确认前不核实培养方式）。\n院校名额以当年官方发布为准，不要编造具体院校的缺额。' },
+
+  {c:'复试与调剂', t:'个人陈述与简历打磨', use:'复试材料准备', body:
+'请帮我打磨复试材料。\n我的原始素材：【粘贴简历要点或个人陈述初稿】\n报考：【院校 + 专业】\n请：1）按「学术潜力 > 实践经历 > 校园活动」重排我的经历，说明理由；\n2）把每条经历改写成「做了什么 → 用了什么方法 → 什么结果」的结构；\n3）指出内容里经不起面试追问的地方，提醒我准备说法；\n4）控制字数并给出排版建议。' },
+
+  /* ---- 情绪管理 ---- */
+  {c:'情绪管理', t:'焦虑拆解', use:'心很乱、坐不住的时候', body:
+'我现在的感受：【如实描述】。\n请：1）把我说的「我很焦虑 / 学不进去」拆成 3 个具体的、可解决的小问题（比如「怕考不上」拆成「预估分与目标的差距有多大」）；\n2）每个小问题给一个 30 分钟内能完成的「搞清楚它」的动作（查数据、做一套题、找人问）；\n3）提醒我哪一个是「想太多」而不是「没做够」。\n不要讲大道理，不要空喊加油。' },
+
+  {c:'情绪管理', t:'假努力诊断', use:'感觉努力了但没进步时', body:
+'我最近一周的数据：专注【】小时，做题【】道，错题整理【】条，看课【】小时。\n我自己感觉：【努力但没效果 / 很忙但心虚 / 学了就忘】。\n请从「时间账 vs 产出账」帮我诊断：\n1）这周的时间花在哪类活动上（输入型：看课读书；输出型：做题背诵默写），比例是否失衡；\n2）判断属于哪种假努力（只看不练 / 抄笔记式学习 / 计划过满导致疲劳战）；\n3）给下周的 3 个修正动作，每个都写清怎么验证有效。' },
+
+  {c:'矿大情报', t:'招生目录核对清单', use:'每年 9 月新目录出来后逐项核对', body:
+'你是熟悉中国矿业大学计算机学院招生情况的考研顾问。\n我的目标：中国矿业大学（徐州）计算机科学与技术学院 085411 大数据技术与工程，考数学二、英语二、408。\n请列出一份核对清单，告诉我需要在研究生院官网和学院官网上逐项确认哪些内容，包括：专业代码与名称、初试四门科目代码、408 是否为全国统考、参考书目、招生人数（含推免占比）、复试科目与形式、同等学力加试要求、报考点限制。\n对每一项说明「在哪里查」和「如果变了会有什么影响」。不要替我判断今年一定不变，只给核对方法。' },
+
+  {c:'矿大情报', t:'复试线与录取数据解读', use:'拿到近三年数据后分析', body:
+'以下是矿大 085411 近三年的数据：【年份、复试线、录取最低分、录取平均分、录取人数、推免人数、报考人数】。\n请分析：分数线趋势、扩招还是缩招、推免占比是否挤压统考名额、复试刷人比例，并给出 2028 届初试的安全分数建议（总分 + 四科单科目标）。\n数据不足的地方直接说明缺什么，不要补全或估算。' },
+
+  {c:'矿大情报', t:'导师方向与复试准备', use:'初试后使用，也可提前了解', body:
+'我想了解中国矿业大学计算机学院大数据相关方向的研究特点。矿大是能源资源特色高校，我猜测工业大数据、矿业大数据可能是其特色方向，但不确定。\n请告诉我：\n1）如何从学院官网、导师个人主页、近三年论文判断导师方向；\n2）面试时如果被问「你为什么选矿大」，可以怎么结合学校特色回答；\n3）跨专业考生需要提前补哪 2 到 3 门课的基础。\n不确定的信息请标注「需核实」，不要编造导师姓名和论文。' },
+
+  {c:'数学', t:'零基础概念讲解', use:'跨考第一次接触新知识点时用', body:
+'你是考研数学老师，学生是跨专业零基础，考数学二。请用四步讲解【知识点名称】：\n第一步 为什么需要它：它解决前面哪一步解决不了的问题；\n第二步 生活类比：用日常场景类比，不要用学术比喻；\n第三步 手算例题：一道具体数字的题，全过程一步一步算，不许跳步，每步写清依据；\n第四步 一句话结论 + 3 个易错点。\n限制：不堆砌教材术语；最后给 1 道同类自测题和详细答案，答案单独放最后。' },
+
+  {c:'数学', t:'错题诊断', use:'错题本整理时批量使用', body:
+'这是我的数学二错题。\n题目：【粘贴题目】\n我的解法：【粘贴过程】\n标准答案：【粘贴答案】\n请诊断：\n1）错误类型：概念不清 / 计算失误 / 方法选择错误 / 审题偏差；\n2）暴露的知识漏洞，具体到章节和考点；\n3）正确思路里最关键的那一步是什么，为什么我没想到；\n4）出一道同源变式题（只改一个条件）；\n5）一句可以抄进错题本的摘要。' },
+
+  {c:'数学', t:'一题多解与命题人视角', use:'强化阶段突破压轴题', body:
+'请用至少 3 种方法解这道数学二题：【题目】。\n每种方法标注：适用条件、计算量、考场推荐度、容易出错的地方。\n最后以命题人视角说明：这道题真正想考哪个知识点，通常在哪一步设陷阱。\n注意数学二不考概率论与数理统计，也不考级数，如果我的解法用到这些请直接指出。' },
+
+  {c:'数学', t:'每周数学复盘', use:'每周日晚上 10 分钟', body:
+'我本周数学二情况：学习章节【章节】，做题量【题数】，错题【数量】，主要错在【错误类型】。\n请：\n1）对比考研常规节奏，判断进度偏慢、正常还是偏快；\n2）指出当前最该补的 2 个漏洞并说明理由；\n3）给出下周 3 个可验收任务（写到具体题号或具体动作）；\n4）出 3 道针对性巩固题。\n不要泛泛鼓励，直接给判断和任务。' },
+
+  {c:'英语二', t:'长难句拆解', use:'每天 2 句，坚持 100 天', body:
+'拆解这句英语二真题长难句：【句子】。\n按顺序输出：\n1）主干（主谓宾）；\n2）修饰成分逐层标注（定语、状语、同位语分别修饰谁）；\n3）直译（保留英文语序的笨译）；\n4）润色译文；\n5）值得记的搭配与熟词僻义；\n6）一个可以套用到作文里的句型。' },
+
+  {c:'英语二', t:'阅读错因归类', use:'精读后立刻复盘', body:
+'这是我做的英语二阅读。\n题目与选项：【粘贴】\n我的答案：【X】\n正确答案：【Y】\n原文定位句：【粘贴】\n请判断错因属于：定位错误 / 偷换概念 / 过度推理 / 态度判断错误 / 关键词不认识 / 时间不够瞎选。\n然后给出下次做同类题时可执行的一个具体检查动作。\n英语二阅读选项通常比英语一直白，如果我用英语一的思路过度分析，请指出。' },
+
+  {c:'英语二', t:'作文批改', use:'每周一篇，先小作文再大作文', body:
+'请按考研英语二作文评分标准批改我的作文。\n题目：【题目】\n我的作文：【粘贴】\n要求：\n1）逐句标出语法错误与中式表达，说明错在哪；\n2）按 6 分、8 分、9 分三档给评分理由，告诉我现在在哪一档；\n3）改写一版 9 分范文，保留我的观点和结构，只提升语言；\n4）总结我重复出现的 3 个语言问题，作为下周改进重点。' },
+
+  {c:'英语二', t:'词汇计划生成', use:'每轮开始前重排一次', body:
+'我每天可背单词【30】分钟，距离初试还有【300】天，当前词汇量约【4000】，考英语二。\n请生成三轮词汇计划：第一轮高频核心词，第二轮真题语境词，第三轮熟词僻义与易混词。\n每轮给出总词量、每周词量、每日新词与复习词比例、艾宾浩斯复习节点、每周自测方式。\n要求能在 30 分钟内完成，不要设计成每天 300 词这种无法坚持的量。' },
+
+  {c:'政治', t:'章节框架梳理', use:'强化阶段每章一遍', body:
+'请用文字版思维导图梳理考研政治【马原/毛中特/史纲/思修】第【X】章。\n输出：\n1）层级结构（一级考点、二级考点）；\n2）必考选择题考点清单；\n3）易混淆概念对比表（概念 A、概念 B、区别、常见考法）；\n4）可用于主观题的原理句，按教材原文表述；\n5）近十年考过的角度。\n不确定的表述标注「需核对教材原文」，不要编造。' },
+
+  {c:'政治', t:'时政串联考点', use:'11 月后每周一次', body:
+'请把以下时政内容与考研政治考点串联：【粘贴 2027 年 X 月时政要点】。\n输出：\n1）可能出选择题的角度（含干扰项设计思路）；\n2）可用于哪几道主观题的素材；\n3）可直接背诵的标准表述句式；\n4）与教材哪一章对应。\n只基于我提供的内容，不要补充未发生的会议、数据或文件。' },
+
+  {c:'408 数据结构', t:'代码逐行讲解', use:'看不懂教材代码时用', body:
+'逐行讲解下面这段数据结构代码，学生只有 C 语言基础：\n【粘贴代码】\n要求：\n1）每行作用；\n2）关键变量的含义和取值范围；\n3）用一个 3 到 5 个元素的小例子从头走一遍，画出变量变化；\n4）时间复杂度与空间复杂度，写出推导；\n5）递归版与迭代版对照（如适用）；\n6）指出这段代码在 408 中最容易被改错的地方。' },
+
+  {c:'408 数据结构', t:'手写代码批改', use:'每天一道算法题后使用', body:
+'这是我在纸上手写的 408 算法题代码，题目要求：【题目描述与输入输出】。\n我的代码：【粘贴】\n请按 408 阅卷标准批改：\n1）逻辑错误；\n2）边界条件（空表、单节点、表满、溢出、非法输入）；\n3）语法错误（考试写错会扣分的地方）；\n4）可得分点有哪些，各对应多少分；\n5）给出满分答案，在关键行标注采分点。\n408 算法题允许用 C 或 C++ 描述，如果我的写法不符合阅卷习惯请指出。' },
+
+  {c:'408 数据结构', t:'复杂度分析训练', use:'大题综合题的常见失分点', body:
+'分析这段算法的时间和空间复杂度：【代码】。\n要求：\n1）写出推导过程，不只给结论；\n2）分别给出最好、最坏、平均情况；\n3）说明这个复杂度在 408 里通常怎么考；\n4）如果要降一档复杂度，思路是什么。' },
+
+  {c:'408 数据结构', t:'真题变式命题', use:'一题吃透一类题', body:
+'基于这道 408 真题：【粘贴题目与答案】。\n请出 3 道变式题：\n1）改条件（有序改无序、单链表改循环链表）；\n2）改问法（写代码改成分析复杂度或证明正确性）；\n3）改数据规模（考察算法选择）；\n每题说明考察的能力点并给答案要点，先不要给完整代码，让我自己写。' },
+
+  {c:'408 组成原理', t:'Cache 与地址计算陪练', use:'组成原理最稳定的得分点', body:
+'请给我出一道计算机组成原理的 Cache 计算题，条件包括：主存地址位数、Cache 容量、块大小、映射方式（直接映射 / 全相联 / 组相联）、写策略。\n先只给题目和数据，不要给答案。\n等我作答后，再逐项给出：地址格式划分（标记、组号、块内地址各几位）、映射关系推导、命中率计算、以及如果改成另一种映射方式结果会怎么变。\n每一步都要写清楚位数是怎么算出来的。' },
+
+  {c:'408 组成原理', t:'大题拆解', use:'数据通路、流水线、指令执行', body:
+'请拆解这道组成原理大题：【粘贴题目】。\n按以下结构输出：\n1）题目考的是哪个知识模块；\n2）解题需要的公式和结论先列出来；\n3）分步骤推导，每一步说明依据；\n4）易错点（单位换算、位数、周期数）；\n5）如果题目改一个条件，答案会怎么变。\n不要跳步，408 的计算题扣分大多在中间步骤。' },
+
+  {c:'408 组成原理', t:'易混概念对比', use:'选择题错题多了以后用', body:
+'请对比以下组成原理概念：【概念 A】与【概念 B】。\n输出表格：定义、所属层次、典型应用、考试常见考法、最容易混淆的地方。\n再出 5 道针对这两个概念的选择题（含干扰项设计思路），并给出答案与解析。\n如果这两个概念在 408 大纲中权重不同，请说明。' },
+
+  {c:'408 操作系统', t:'PV 操作推演', use:'408 每年必考的大题', body:
+'请用 PV 操作解决这个同步互斥问题：【描述场景，例如：生产者消费者 / 读者写者 / 哲学家进餐 / 流水线】。\n要求：\n1）先分析有几个进程、几个资源、哪些是互斥、哪些是同步；\n2）定义信号量并说明初值，解释每个初值的含义；\n3）写出每个进程的完整伪代码，PV 位置标注理由；\n4）指出如果 PV 顺序写反会发生什么（死锁还是数据错误）；\n5）给一个考场容易写错的点。' },
+
+  {c:'408 操作系统', t:'地址转换与页面置换手算', use:'内存管理固定题型', body:
+'请出一道操作系统内存管理的计算题，包含：页大小、逻辑地址序列、页表结构（单级或多级）、TLB 命中情况、页面置换算法（FIFO / LRU / CLOCK）。\n先只给题目。\n我作答后，请给出：每一步地址转换的过程（逻辑地址拆成页号和页内偏移）、缺页次数、置换过程表格、以及不同算法结果对比。\n所有计算过程写清楚，不要只给最终数字。' },
+
+  {c:'408 操作系统', t:'调度与死锁分析', use:'进程管理章节', body:
+'请针对以下进程调度场景：【进程到达时间、服务时间、调度算法】。\n输出：\n1）画出甘特图（用文字表示时间轴）；\n2）计算每个进程的周转时间、带权周转时间、平均周转时间；\n3）对比 FCFS、SJF、优先级、时间片轮转四种算法的结果；\n4）如果加入死锁检测，需要哪些数据结构。\n计算过程逐步写出。' },
+
+  {c:'408 计算机网络', t:'子网划分与路由手算', use:'网络层最常考的计算', body:
+'请出一道子网划分题：【给定一个 IP 网段和若干部门的主机数需求】。\n先只给题目。\n我作答后，请给出：\n1）每个子网的网络地址、广播地址、可用地址范围、子网掩码；\n2）划分依据（为什么这样借位）；\n3）如果还要做路由聚合，聚合后的地址怎么写；\n4）常见错误（广播地址当成可用地址、掩码写错）。' },
+
+  {c:'408 计算机网络', t:'TCP 过程与协议对比', use:'传输层与应用层', body:
+'请推演一次完整的网络通信过程：【场景，例如：浏览器访问某网站 / 主机 A 向主机 B 发文件】。\n要求：\n1）从应用层到物理层，逐层说明封装了什么；\n2）TCP 三次握手与四次挥手的报文序号变化；\n3）拥塞控制四个阶段在这个过程中的体现；\n4）如果中间某个报文丢失，会发生什么；\n5）列出 TCP 与 UDP 的对比表及各自适用场景。\n按 408 的表述习惯写，不要引入大纲外的协议细节。' },
+
+  {c:'计划与复盘', t:'周计划生成（408 四科版）', use:'每周日晚生成下一周', body:
+'根据我的情况生成本周计划表。\n可用时间：周一到周五每晚【3】小时，周六【6】小时，周日【4】小时。\n当前进度：数学二【到第 X 章】，408 数据结构【到第 X 章】，组成原理【到第 X 章】，操作系统【未开始】，网络【未开始】，英语二【阅读做到 X 年】，政治【未开始】。\n请输出表格：日期、时段、科目、具体任务、预计时长、验收标准。\n要求：\n1）408 四科按「数据结构 / 组成原理 / 操作系统 / 网络」轮转，不要同一天塞三科；\n2）任务颗粒度不超过 2 小时；\n3）每天留一个缓冲时段；\n4）周日安排复盘。' },
+
+  {c:'计划与复盘', t:'每日复盘教练', use:'睡前 5 分钟', body:
+'我今天的执行情况：\n完成了：【列出】\n没完成：【列出，附原因】\n请用三个问题帮我复盘：\n1）今天最有价值的一件事；\n2）最大的时间黑洞；\n3）明天只改哪一件事。\n每个问题回答不超过 40 字，不要安慰，不要总结陈词。' },
+
+  {c:'计划与复盘', t:'408 模考分析', use:'每次模考后', body:
+'这是我的 408 模考成绩：数据结构【X/45】，组成原理【X/45】，操作系统【X/35】，计算机网络【X/25】，选择题错【X】道，大题失分在【题号与原因】。\n数学二【X/150】，英语二【X/100】，政治【X/100】。目标院校去年录取平均分【X】。\n请：\n1）算出与目标的安全分差；\n2）按「分值 × 提升难度」找出性价比最高的 2 个板块；\n3）给出未来 14 天的具体分配；\n4）指出哪些分属于「假丢分」（会但做错），以及对应的检查动作。' },
+
+  {c:'计划与复盘', t:'心态与节奏调整', use:'状态崩了的时候用', body:
+'我最近的状态是：【如实描述】。\n请以考研过来人的身份，给出 3 条今天就能执行的具体动作，每条能在 30 分钟内完成。\n不要出现「坚持就是胜利」「相信自己」这类空话，我要的是动作。\n如果我提到「408 四科推不动」，请直接给一个把四科拆成最小可执行单元的方法。' },
+
+  {c:'复试准备', t:'资产评估 × 矿业大数据 研究兴趣', use:'初试后到复试前使用', body:
+'我是资产评估本科跨考大数据。目标是中国矿业大学 085411 大数据技术与工程，学校以能源资源为特色。\n请帮我准备 3 个「资产评估 × 数据」的交叉切入点，优先考虑能和矿业、能源、工业场景结合的方向，例如：矿产资源资产估值与数据建模、企业数据资产入表与价值评估、工业设备运行数据的预测性维护。\n每个切入点给出：\n1）研究问题（一句话）；\n2）需要什么数据；\n3）可能用什么方法；\n4）面试老师最可能追问的 3 个问题与回答思路。\n不要编造具体论文标题、作者或数据来源，不确定的标注出来。' }
+];
+
+/* ================= 存储 ================= */
+var KEY_DONE = 'kaoyan2028:done';
+var KEY_TARGET = 'kaoyan2028:targets';
+var KEY_REVIEW = 'kaoyan2028:review';
+
+function load(k, def){
+  try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; }
+}
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+var DONE = load(KEY_DONE, {});
+
+/* ================= 倒计时 ================= */
+var EXAM = new Date(2027, 11, 25, 8, 30, 0);
+var START = new Date(2026, 11, 1);
+
+function phaseNow(d){
+  var m = d.getFullYear() * 100 + (d.getMonth() + 1);
+  if(m <= 202702) return 0;
+  if(m <= 202706) return 1;
+  if(m <= 202709) return 2;
+  if(m <= 202711) return 3;
+  return 4;
+}
+
+function tick(){
+  var now = new Date();
+  var days = Math.ceil((EXAM - now) / 86400000);
+  document.getElementById('days').textContent = days > 0 ? days : 0;
+  var pct = (now - START) / (EXAM - START);
+  pct = Math.max(0, Math.min(1, pct));
+  document.getElementById('yearbar').style.width = (pct*100).toFixed(1) + '%';
+  document.getElementById('yearpct').textContent = '备考周期进度 ' + (pct*100).toFixed(0) + '%';
+  if(days > 0) document.getElementById('daynote').textContent = '预计 2027 年 12 月 25 日 · 还有 ' + days + ' 天（以教育部公告为准）';
+  var ph = PHASES[phaseNow(now)];
+  document.getElementById('nowphase').innerHTML = '当前阶段 <b>' + ph.name.replace('阶段 ', '') + '</b><br>' + ph.goal;
+}
+tick(); setInterval(tick, 3600000);
+
+/* ================= 切换页 ================= */
+document.getElementById('nav').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#nav button').forEach(function(x){ x.classList.remove('active'); });
+  b.classList.add('active');
+  document.querySelectorAll('section.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page-' + b.dataset.page).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* ================= 路线图 ================= */
+function tagClass(s){ return 'tag ' + s; }
+
+function renderRoadmap(){
+  var wrap = document.getElementById('roadmap');
+  var html = '';
+  PHASES.forEach(function(ph){
+    var list = TASKS.filter(function(t){ return t.p === ph.id; });
+    var done = list.filter(function(t){ return DONE[t.id]; }).length;
+    html += '<div class="phase">';
+    html += '<div class="phase-h"><h3>' + ph.name + '</h3>';
+    html += '<span class="period">' + ph.period + '</span>';
+    html += '<span class="goal">' + ph.goal + '</span>';
+    html += '<span class="cnt">' + done + ' / ' + list.length + '</span></div>';
+    html += '<div class="tasklist">';
+    list.forEach(function(t){
+      var ck = DONE[t.id] ? 'checked' : '';
+      var cls = DONE[t.id] ? 'tt done' : 'tt';
+      html += '<label class="task">';
+      html += '<input type="checkbox" data-id="' + t.id + '" ' + ck + '>';
+      html += '<span class="' + cls + '">' + t.t;
+      html += '<span class="td">' + t.d + '</span></span>';
+      html += '<span class="' + tagClass(t.s) + '">' + SNAME[t.s] + '</span>';
+      html += '<span class="rmops"><button type="button" class="x do-edit" onclick="event.preventDefault();event.stopPropagation();__rmEdit(\'' + t.id + '\')" title="修改这条任务">改</button>'
+      + '<button type="button" class="x do-del" onclick="event.preventDefault();event.stopPropagation();__rmDel(\'' + t.id + '\')" title="删除这条任务">删</button></span>';
+      html += '</label>';
+    });
+    html += '</div></div>';
+  });
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('input[type=checkbox]').forEach(function(box){
+    box.addEventListener('change', function(){
+      var id = box.dataset.id;
+      if(box.checked){ DONE[id] = true; } else { delete DONE[id]; }
+      save(KEY_DONE, DONE);
+      var tt = box.parentElement.querySelector('.tt');
+      tt.classList.toggle('done', box.checked);
+      var ph = TASKS.filter(function(t){ return t.id === id; })[0].p;
+      var list = TASKS.filter(function(t){ return t.p === ph; });
+      var cnt = box.closest('.phase').querySelector('.cnt');
+      cnt.textContent = list.filter(function(t){ return DONE[t.id]; }).length + ' / ' + list.length;
+      updateStats();
+    });
+  });
+  updateStats();
+}
+
+function updateStats(){
+  var total = TASKS.length;
+  var done = TASKS.filter(function(t){ return DONE[t.id]; }).length;
+  document.getElementById('allcnt').textContent = total;
+  document.getElementById('alldone').textContent = done;
+  document.getElementById('c-task').textContent = total;
+  document.getElementById('c-done').textContent = done;
+
+  var sb = document.getElementById('stagebars');
+  var html = '';
+  PHASES.forEach(function(ph){
+    var list = TASKS.filter(function(t){ return t.p === ph.id; });
+    var d = list.filter(function(t){ return DONE[t.id]; }).length;
+    var p = list.length ? Math.round(d / list.length * 100) : 0;
+    html += '<div class="sb"><span class="pname">' + ph.name.replace('阶段 ', '') + '</span>';
+    html += '<div class="track"><i style="width:' + p + '%"></i></div>';
+    html += '<span class="pct">' + p + '%</span></div>';
+  });
+  sb.innerHTML = html;
+}
+
+var KEY_TASKS = 'kaoyan2028:tasks';
+var DEFAULT_TASKS = TASKS.map(function(t){ return {id:t.id, p:t.p, s:t.s, t:t.t, d:t.d}; });
+(function(){ try{ var st = load(KEY_TASKS, null); if(st && st.length) TASKS = st; }catch(e){} })();
+renderRoadmap();
+
+/* ================= 路线图：任务管理 ================= */
+window.__rmEdit = function(id){
+  var t = TASKS.filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  rmSetForm(t, true);
+  var c = document.getElementById('rmEditCard');
+  if(c && c.scrollIntoView) c.scrollIntoView({behavior:'smooth', block:'start'});
+  toast('已载入这条任务，改完点「保存修改」');
+};
+window.__rmDel = function(id){
+  var t = TASKS.filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  TASKS = TASKS.filter(function(x){ return x.id !== id; });
+  delete DONE[id];
+  try{ save(KEY_DONE, DONE); save(KEY_TASKS, TASKS); }catch(e){}
+  renderRoadmap(); updateStats();
+  toast('已删除：' + t.t);
+};
+(function(){
+  var fPhase = document.getElementById('rmPhase');
+  var fSubj = document.getElementById('rmSubj');
+  var fTitle = document.getElementById('rmTitle');
+  var fDesc = document.getElementById('rmDesc');
+  var btnSave = document.getElementById('btnRmSave');
+  if(!fPhase) return;
+  fPhase.innerHTML = PHASES.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('');
+  fSubj.innerHTML = Object.keys(SNAME).map(function(k){ return '<option value="' + k + '">' + esc(SNAME[k]) + '</option>'; }).join('');
+  var editingId = null;
+  window.rmSetForm = function(t, editing){
+    editingId = editing ? t.id : null;
+    fPhase.value = t ? t.p : PHASES[0].id;
+    fSubj.value = t ? t.s : 'info';
+    fTitle.value = t ? t.t : '';
+    fDesc.value = t ? (t.d || '') : '';
+    btnSave.textContent = editing ? '保存修改' : '添加任务';
+  };
+  function saveTasks(){
+    try{ save(KEY_TASKS, TASKS); }
+    catch(e){ toast('存储空间不足，保存失败'); }
+  }
+  btnSave.addEventListener('click', function(){
+    var title = fTitle.value.trim();
+    if(!title){ toast('任务标题不能为空'); return; }
+    if(editingId){
+      var t = TASKS.filter(function(x){ return x.id === editingId; })[0];
+      if(t){ t.p = fPhase.value; t.s = fSubj.value; t.t = title; t.d = fDesc.value.trim(); }
+      toast('任务已修改');
+    }else{
+      TASKS.push({ id:'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), p:fPhase.value, s:fSubj.value, t:title, d:fDesc.value.trim() });
+      toast('已添加任务：' + title);
+    }
+    saveTasks(); rmSetForm(null, false); renderRoadmap(); updateStats();
+  });
+  document.getElementById('btnRmReset').addEventListener('click', function(){
+    if(!confirm('恢复默认 ' + DEFAULT_TASKS.length + ' 条任务？你自己添加或修改过的任务会被清除（勾选记录保留）。')) return;
+    try{ localStorage.removeItem(KEY_TASKS); }catch(e){}
+    TASKS = DEFAULT_TASKS.map(function(t){ return {id:t.id, p:t.p, s:t.s, t:t.t, d:t.d}; });
+    rmSetForm(null, false); renderRoadmap(); updateStats();
+    toast('已恢复默认任务模板');
+  });
+  document.getElementById('btnRmOps').addEventListener('click', function(){
+    var on = document.body.classList.toggle('rm-edit');
+    this.textContent = on ? '隐藏改/删按钮' : '显示改/删按钮';
+    this.classList.toggle('primary', !on);
+  });
+  rmSetForm(null, false);
+})();
+
+/* ================= 目标分 ================= */
+var TARGET = load(KEY_TARGET, {math:120, en:75, pol:70, ds:105});
+['math','en','pol','ds'].forEach(function(k){
+  var el = document.getElementById('s-' + k);
+  el.value = TARGET[k];
+  el.addEventListener('input', function(){
+    var v = parseInt(el.value, 10);
+    if(isNaN(v)) return;
+    TARGET[k] = v;
+    save(KEY_TARGET, TARGET);
+    var sum = TARGET.math + TARGET.en + TARGET.pol + TARGET.ds;
+    document.getElementById('stotal').textContent = sum;
+    document.getElementById('c-total').textContent = sum;
+  });
+});
+document.getElementById('stotal').textContent = TARGET.math + TARGET.en + TARGET.pol + TARGET.ds;
+document.getElementById('c-total').textContent = TARGET.math + TARGET.en + TARGET.pol + TARGET.ds;
+
+/* ================= 提示词库 ================= */
+var CATS = ['全部'];
+PROMPTS.forEach(function(p){ if(CATS.indexOf(p.c) < 0) CATS.push(p.c); });
+var curCat = '全部';
+
+function renderFilters(){
+  var f = document.getElementById('filters');
+  f.innerHTML = CATS.map(function(c){
+    return '<button data-c="' + c + '" class="' + (c === curCat ? 'on' : '') + '">' + c + '</button>';
+  }).join('');
+  f.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){ curCat = b.dataset.c; renderFilters(); renderPrompts(); });
+  });
+}
+
+function renderPrompts(){
+  var box = document.getElementById('prompts');
+  var list = PROMPTS.filter(function(p){ return curCat === '全部' || p.c === curCat; });
+  box.innerHTML = list.map(function(p, i){
+    var idx = PROMPTS.indexOf(p);
+    return '<div class="pcard"><div class="pcard-h">' +
+      '<h4>' + p.t + '</h4>' +
+      '<button class="copy" data-i="' + idx + '">复制</button>' +
+      '<span class="use">' + p.use + '　·　' + p.c + '</span>' +
+      '</div><pre class="prompt" id="pre-' + idx + '"></pre></div>';
+  }).join('');
+  list.forEach(function(p){
+    var idx = PROMPTS.indexOf(p);
+    document.getElementById('pre-' + idx).textContent = p.body;
+  });
+  box.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = PROMPTS[parseInt(btn.dataset.i, 10)].body;
+      copyText(text, btn);
+    });
+  });
+}
+
+function copyText(text, btn){
+  function ok(){
+    btn.textContent = '已复制';
+    btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('ok'); }, 1600);
+  }
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(ok).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); ok(); }catch(e){ alert('复制失败，请手动选中文本复制'); }
+    document.body.removeChild(ta);
+  }
+}
+
+renderFilters(); renderPrompts();
+
+/* ================= 表格移动端包裹 ================= */
+document.querySelectorAll('main table').forEach(function(t){
+  if(t.parentElement.classList.contains('tbl')) return;
+  var w = document.createElement('div');
+  w.className = 'tbl';
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+  var tip = document.createElement('div');
+  tip.className = 'swipe-tip';
+  tip.textContent = '左右滑动查看完整表格';
+  w.parentNode.insertBefore(tip, w);
+});
+
+/* ================= 复盘自动保存 ================= */
+var REVIEW = load(KEY_REVIEW, {});
+var fields = {r1:'saved1', r2:'saved1', r3:'saved1', w1:'saved2', w2:'saved2', w3:'saved2', w4:'saved2'};
+Object.keys(fields).forEach(function(id){
+  var el = document.getElementById(id);
+  if(REVIEW[id]) el.value = REVIEW[id];
+  var timer = null;
+  el.addEventListener('input', function(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      REVIEW[id] = el.value;
+      save(KEY_REVIEW, REVIEW);
+      var s = document.getElementById(fields[id]);
+      s.classList.add('show');
+      setTimeout(function(){ s.classList.remove('show'); }, 1400);
+    }, 500);
+  });
+});
+/* ================= 扩展模块：专注 / 记录 / 错题 / 洞察 / 助手 / 资料 ================= */
+var K28 = {focus:'ky28:focus', drills:'ky28:drills', wrong:'ky28:wrong', res:'ky28:res', timer:'ky28:timer'};
+var SUBJECTS = ['数学','专业课','英语','政治'];
+var SUBCOLOR = {'数学':'#2563eb','专业课':'#7c3aed','英语':'#0d9488','政治':'#b45309','数学二':'#2563eb','408 数据结构':'#7c3aed','408 组成原理':'#be123c','408 操作系统':'#0369a1','408 计算机网络':'#4d7c0f','英语二':'#0d9488'};
+var DTYPES = ['选择题','大题/计算','整卷模考','代码手写','背诵默写','其他'];
+var REASONS = ['概念不清','计算失误','审题错误','方法不会','记忆遗漏','时间不够'];
+var INTERVALS = [1,3,7,15,30,60];
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function parseISO(s){ var p = String(s).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(s, n){ var d = parseISO(s); d.setDate(d.getDate()+n); return ymd(d); }
+function dayDiff(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fillSelect(sel, arr){ sel.innerHTML = arr.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join(''); }
+function mondayOf(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var w = x.getDay() || 7; x.setDate(x.getDate() - w + 1); return x; }
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  if(!t){ t = document.createElement('div'); t.id = 'toastBox'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+function beep(){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return;
+    var ctx = new Ctx();
+    [0, 0.18, 0.36].forEach(function(off, i){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = i === 2 ? 880 : 660;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + off);
+      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + off + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + off + 0.16);
+      o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.18);
+    });
+    setTimeout(function(){ ctx.close(); }, 900);
+  }catch(e){}
+}
+
+/* ---------- 专注计时 ---------- */
+var FOCUS = load(K28.focus, []);
+var MODE = {f:25, b:5};
+var CIRC = 603.2;
+var T = {phase:'focus', running:false, endAt:0, remain:25*60000, total:25*60000, subject:SUBJECTS[0]};
+var tickTimer = null;
+
+function drawTimer(){
+  document.getElementById('timerNum').textContent = fmtMs(T.remain);
+  var ring = document.getElementById('ringFg');
+  var prog = T.total ? 1 - T.remain / T.total : 0;
+  prog = Math.max(0, Math.min(1, prog));
+  ring.style.strokeDashoffset = (CIRC * (1 - prog)).toFixed(1);
+  ring.classList.toggle('brk', T.phase === 'break');
+  var m = document.getElementById('timerMode');
+  if(T.phase === 'focus'){ m.textContent = T.running ? '专注中' : '待开始'; }
+  else { m.textContent = T.running ? '休息中' : '休息'; }
+  document.getElementById('btnStart').textContent = T.running ? '暂停' : '开始';
+}
+function fmtMs(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000));
+  return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+}
+function persistTimer(){
+  save(K28.timer, {phase:T.phase, running:T.running, endAt:T.endAt, remain:T.remain, total:T.total, subject:T.subject, f:MODE.f, b:MODE.b});
+}
+function startTimer(){
+  if(T.running){ T.running = false; T.remain = T.endAt - Date.now(); persistTimer(); drawTimer(); return; }
+  T.endAt = Date.now() + T.remain;
+  T.running = true;
+  if(!tickTimer) tickTimer = setInterval(loopTimer, 250);
+  persistTimer(); drawTimer();
+}
+function loopTimer(){
+  if(!T.running) return;
+  T.remain = T.endAt - Date.now();
+  if(T.remain <= 0){ T.remain = 0; completePhase(); return; }
+  drawTimer();
+}
+function completePhase(){
+  T.running = false;
+  if(T.phase === 'focus'){
+    var mins = Math.round(T.total / 60000);
+    FOCUS.push({id:uid(), subject:T.subject, min:mins, ts:Date.now()});
+    save(K28.focus, FOCUS);
+    beep();
+    toast('专注完成 · ' + T.subject + ' ' + mins + ' 分钟，已记录，休息 ' + MODE.b + ' 分钟');
+    T.phase = 'break'; T.total = MODE.b * 60000; T.remain = T.total;
+    T.endAt = Date.now() + T.remain; T.running = true;
+    if(!tickTimer) tickTimer = setInterval(loopTimer, 250);
+  } else {
+    beep();
+    toast('休息结束，准备好就开始下一段');
+    T.phase = 'focus'; T.total = MODE.f * 60000; T.remain = T.total; T.running = false;
+  }
+  persistTimer(); drawTimer(); renderFocusStats(); renderFocusRecent();
+}
+function resetTimer(){
+  T.running = false; T.phase = 'focus'; T.total = MODE.f * 60000; T.remain = T.total;
+  persistTimer(); drawTimer();
+}
+function renderFocusStats(){
+  var t = today(), mon = ymd(mondayOf(new Date()));
+  var todayMin = 0, todayCnt = 0, weekMin = 0;
+  FOCUS.forEach(function(s){
+    var d = ymd(new Date(s.ts));
+    if(d === t){ todayMin += s.min; todayCnt++; }
+    if(d >= mon && d <= t){ weekMin += s.min; }
+  });
+  document.getElementById('fToday').textContent = todayMin;
+  document.getElementById('fWeek').textContent = (weekMin/60).toFixed(1);
+  document.getElementById('fCount').textContent = todayCnt;
+  document.getElementById('focusToday').textContent = '今日专注 ' + todayMin + ' 分钟 · 本周 ' + (weekMin/60).toFixed(1) + ' 小时';
+}
+function renderFocusRecent(){
+  var box = document.getElementById('focusRecent');
+  var list = FOCUS.slice().sort(function(a,b){ return b.ts - a.ts; }).slice(0, 8);
+  if(!list.length){ box.innerHTML = '<div class="empty">还没有记录，完成一次专注就会出现在这里</div>'; return; }
+  box.innerHTML = list.map(function(s){
+    var d = new Date(s.ts);
+    return '<div class="row"><i class="dot" style="background:' + (SUBCOLOR[s.subject]||'#64748b') + ';margin-top:6px"></i>'
+      + '<div class="grow"><div>' + esc(s.subject) + ' · ' + s.min + ' 分钟</div>'
+      + '<div class="m">' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</div></div></div>';
+  }).join('');
+}
+
+fillSelect(document.getElementById('focusSubject'), SUBJECTS);
+T.subject = SUBJECTS[0];
+
+(function initTimer(){
+  var saved = load(K28.timer, null);
+  if(saved){
+    MODE.f = saved.f || 25; MODE.b = saved.b || 5;
+    document.querySelectorAll('#modeRow .chip').forEach(function(c){
+      c.classList.toggle('on', +c.dataset.f === MODE.f && +c.dataset.b === MODE.b);
+    });
+    T.subject = saved.subject || SUBJECTS[0];
+    document.getElementById('focusSubject').value = T.subject;
+    if(saved.running && saved.endAt > Date.now()){
+      T.phase = saved.phase; T.total = saved.total; T.remain = saved.endAt - Date.now();
+      T.endAt = saved.endAt; T.running = true;
+      tickTimer = setInterval(loopTimer, 250);
+    } else {
+      T.phase = 'focus'; T.total = MODE.f * 60000; T.remain = T.total; T.running = false;
+    }
+  }
+})();
+
+document.getElementById('btnStart').addEventListener('click', startTimer);
+document.getElementById('btnReset').addEventListener('click', resetTimer);
+document.getElementById('modeRow').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if(!b) return;
+  if(T.running){ toast('先暂停或重置，再切换时长'); return; }
+  MODE.f = +b.dataset.f; MODE.b = +b.dataset.b;
+  document.querySelectorAll('#modeRow .chip').forEach(function(c){ c.classList.remove('on'); });
+  b.classList.add('on');
+  document.getElementById('customF').value = MODE.f;
+  document.getElementById('customB').value = MODE.b;
+  T.phase = 'focus'; T.total = MODE.f * 60000; T.remain = T.total;
+  persistTimer(); drawTimer();
+});
+document.getElementById('focusSubject').addEventListener('change', function(){
+  T.subject = this.value; persistTimer();
+});
+/* ---------- 专注：自定义时长 ---------- */
+document.getElementById('customF').value = MODE.f;
+document.getElementById('customB').value = MODE.b;
+document.getElementById('btnCustom').addEventListener('click', function(){
+  if(T.running){ toast('先暂停或重置，再切换时长'); return; }
+  var f = parseInt(document.getElementById('customF').value, 10);
+  var b = parseInt(document.getElementById('customB').value, 10);
+  if(isNaN(f) || f < 1 || f > 180){ toast('专注分钟要在 1–180 之间'); return; }
+  if(isNaN(b) || b < 1 || b > 60){ toast('休息分钟要在 1–60 之间'); return; }
+  MODE.f = f; MODE.b = b;
+  document.querySelectorAll('#modeRow .chip').forEach(function(c){ c.classList.remove('on'); });
+  T.phase = 'focus'; T.total = f * 60000; T.remain = T.total;
+  persistTimer(); drawTimer();
+  toast('已切换：专注 ' + f + ' 分钟 + 休息 ' + b + ' 分钟');
+});
+
+/* ---------- 方向确认：横幅 + 路线图/周课表提示 ---------- */
+function choiceHtml(mode){
+  if(!CHOICE){
+    return '<div class="choice-banner" style="background:#f8fafc;border-color:#e2e8f0;color:#475569"><span>还没有确认方向。先去「选专业」页走完向导，从 Top 5 里确认一个方向。</span><button class="btn sm" data-gopage="major">去选专业 →</button></div>';
+  }
+  var tip = mode === 'road'
+    ? '下面的任务清单是示例模板，请对照你的初试科目，把任务里的科目名称与题量换成你自己的。'
+    : '下方彩色模板是通用参考；上面「我的课表」会按你的方向自动排学习时段。';
+  return '<div class="choice-banner"><span>已确认方向：<b>' + esc(CHOICE.n) + '</b> · 初试：' + esc(CHOICE.sub) + '<br>' + tip + '</span><button class="btn sm" data-gopage="major">重新选择</button></div>';
+}
+function renderChoiceUI(){
+  var b1 = document.getElementById('choiceBanner');
+  var b2 = document.getElementById('roadChoice');
+  var b3 = document.getElementById('weekChoice');
+  if(b1) b1.innerHTML = choiceHtml('major');
+  if(b2) b2.innerHTML = choiceHtml('road');
+  if(b3) b3.innerHTML = choiceHtml('week');
+  document.querySelectorAll('[data-gopage="major"]').forEach(function(el){
+    el.addEventListener('click', function(){ var t = document.querySelector('#nav button[data-page="major"]'); if(t) t.click(); });
+  });
+}
+function unchoose(){
+  try{ localStorage.removeItem(CHOICE_KEY); }catch(e){}
+  CHOICE = null;
+  renderChoiceUI(); renderMajor();
+  toast('已取消确认，重新挑一个方向吧');
+}
+
+/* ---------- 周课表：我的课表 → 学习安排 ---------- */
+var COURSES = load('ky28:myCourses', []);
+var TTIMG_KEY = 'ky28:ttImg';
+var DAYN = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+var SLOT0 = 7 * 60, SLOT1 = 23 * 60, STEP = 30, NSLOT = (SLOT1 - SLOT0) / STEP;
+function toMin(t){ var q = String(t).split(':'); return +q[0] * 60 + +q[1]; }
+function fmtT(min){ return pad2(Math.floor(min / 60)) + ':' + pad2(min % 60); }
+
+(function initTt(){
+  var times = [];
+  for(var m = SLOT0; m <= SLOT1; m += STEP) times.push(fmtT(m));
+  fillSelect(document.getElementById('ttDay'), DAYN.slice(1));
+  fillSelect(document.getElementById('ttStart'), times.slice(0, times.length - 1));
+  fillSelect(document.getElementById('ttEnd'), times.slice(1));
+})();
+
+document.getElementById('btnAddCourse').addEventListener('click', function(){
+  var d = document.getElementById('ttDay').selectedIndex + 1;
+  var sv = document.getElementById('ttStart').value;
+  var ev = document.getElementById('ttEnd').value;
+  var name = document.getElementById('ttName').value.trim() || '课程';
+  if(toMin(ev) <= toMin(sv)){ toast('结束时间要晚于开始时间'); return; }
+  COURSES.push({id:uid(), day:d, s:sv, e:ev, name:name});
+  save('ky28:myCourses', COURSES);
+  document.getElementById('ttName').value = '';
+  renderCourses();
+  toast('已添加：' + DAYN[d] + ' ' + sv + '–' + ev + ' ' + name);
+});
+document.getElementById('btnClearCourses').addEventListener('click', function(){
+  if(!COURSES.length){ toast('课程列表本来就是空的'); return; }
+  if(!confirm('确定清空全部 ' + COURSES.length + ' 条课程吗？')) return;
+  COURSES = [];
+  save('ky28:myCourses', COURSES);
+  renderCourses();
+  toast('已清空课程');
+});
+
+document.getElementById('ttImg').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var w = Math.min(900, img.width), h = Math.round(img.height * w / img.width);
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      var url = cv.toDataURL('image/jpeg', 0.72);
+      if(url.length > 380000){ toast('图片还是太大，请只截取课表部分再传'); return; }
+      try{ localStorage.setItem(TTIMG_KEY, url); }catch(e){ toast('本机存储空间不足，未能保存截图'); return; }
+      renderTtImg();
+      toast('截图已保存，对照它逐条录入上课时间');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+  this.value = '';
+});
+function renderTtImg(){
+  var url = null;
+  try{ url = localStorage.getItem(TTIMG_KEY); }catch(e){}
+  var box = document.getElementById('ttImgBox');
+  if(!url){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="margin-top:10px"><img src="' + url + '" alt="课表截图" style="max-width:100%;max-height:340px;border-radius:10px;border:1px solid #e2e8f0">'
+    + '<div style="margin-top:6px"><button class="btn sm danger" id="btnDelTtImg">删除截图</button></div></div>';
+  document.getElementById('btnDelTtImg').addEventListener('click', function(){
+    try{ localStorage.removeItem(TTIMG_KEY); }catch(e){}
+    renderTtImg();
+    toast('已删除截图');
+  });
+}
+
+function renderCourses(){
+  var box = document.getElementById('courseList');
+  if(!COURSES.length){
+    box.innerHTML = '<div class="empty">还没有课程。把本周上课时间逐条添加（对照截图），下面会自动把空闲时段排成学习计划</div>';
+  } else {
+    var sorted = COURSES.slice().sort(function(a, b){ return a.day - b.day || toMin(a.s) - toMin(b.s); });
+    box.innerHTML = sorted.map(function(c){
+      return '<span class="slot2 course">' + DAYN[c.day] + ' ' + c.s + '–' + c.e + ' ' + esc(c.name || '课程')
+        + '<button class="x" data-ttx="' + c.id + '" title="删除这条课程">×</button></span>';
+    }).join('');
+  }
+  box.querySelectorAll('[data-ttx]').forEach(function(b){
+    b.addEventListener('click', function(){
+      COURSES = COURSES.filter(function(x){ return x.id !== b.dataset.ttx; });
+      save('ky28:myCourses', COURSES);
+      renderCourses();
+      toast('已删除这条课程');
+    });
+  });
+  genPlan();
+}
+
+function studyLabel(startMin, len, mathOn){
+  var noon = 12 * 60, eve = 19 * 60;
+  var m1 = mathOn ? '数学' : '专业课（背诵为主）';
+  var m2 = mathOn ? '专业课' : '专业课（做题）';
+  if(len >= 120) return {t:(startMin < noon ? m1 : m2), c:(startMin < noon ? 'plan-m' : 'plan-d')};
+  if(len >= 60) return startMin >= eve ? {t:(mathOn ? '专业课' : '背诵科目'), c:'plan-x'} : {t:'英语（阅读/真题）', c:'plan-e'};
+  return startMin >= eve ? {t:'复盘 + 明日清单', c:'plan-r'} : {t:'英语单词', c:'plan-r'};
+}
+function evHtml(e){
+  return '<span class="slot2 ' + e.cls + '">' + fmtT(e.s) + '–' + fmtT(e.e) + ' ' + esc(e.t) + '</span>';
+}
+function genPlan(){
+  var box = document.getElementById('planResult');
+  var mathOn = CHOICE ? (String(CHOICE.sub).indexOf('数学') >= 0) : true;
+  var head = '<div class="card-h" style="margin:6px 0 8px"><h2 style="font-size:16px">按你的课表生成的学习安排</h2><small>'
+    + (CHOICE ? ('方向：' + esc(CHOICE.n) + ' · ') : '') + (mathOn ? '方向含数学：上午优先数学' : '方向不含数学：以专业课与背诵为主') + ' · 课程变化自动重排</small></div>';
+  if(!COURSES.length){
+    box.innerHTML = head + '<div class="empty">还没有录入课程。录入后这里会自动生成每天的学习时段安排</div>';
+    return;
+  }
+  var rows = '';
+  [1,2,3,4,5,6,7].forEach(function(d){
+    var busy = new Array(NSLOT).fill(false);
+    COURSES.forEach(function(c){
+      if(c.day !== d) return;
+      var a = Math.max(0, Math.floor((toMin(c.s) - SLOT0) / STEP));
+      var b = Math.min(NSLOT, Math.ceil((toMin(c.e) - SLOT0) / STEP));
+      for(var k = a; k < b; k++) busy[k] = true;
+    });
+    var ev = [];
+    COURSES.forEach(function(c){
+      if(c.day === d) ev.push({s:toMin(c.s), e:toMin(c.e), t:(c.name || '课程'), cls:'course'});
+    });
+    var i = 0;
+    while(i < NSLOT){
+      if(busy[i]){ i++; continue; }
+      var j = i; while(j < NSLOT && !busy[j]) j++;
+      var cur = i;
+      while(cur < j){
+        var remain = j - cur;
+        var take = Math.min(remain, 6);
+        var lb = studyLabel(SLOT0 + cur * STEP, take * STEP, mathOn);
+        ev.push({s:SLOT0 + cur * STEP, e:SLOT0 + (cur + take) * STEP, t:lb.t, cls:lb.c});
+        cur += take;
+        if(cur < j){
+          var buf = Math.min(1, j - cur);
+          ev.push({s:SLOT0 + cur * STEP, e:SLOT0 + (cur + buf) * STEP, t:'小休', cls:'plan-r'});
+          cur += buf;
+        }
+      }
+      i = j;
+    }
+    ev.sort(function(a, b){ return a.s - b.s; });
+    rows += '<tr><td class="t">' + DAYN[d] + '</td><td>' + ev.map(evHtml).join('') + '</td></tr>';
+  });
+  box.innerHTML = head + '<table><thead><tr><th style="width:64px">星期</th><th>课程（灰虚线）与学习安排（彩色）</th></tr></thead><tbody>' + rows + '</tbody></table>'
+    + '<p class="hint" style="margin-top:10px">规则：连续空闲 ≥2 小时排主科（上午给数学或背诵主科），1–2 小时排英语，碎片时间排单词或复盘；每学习 3 小时自动留 30 分钟小休。确认方向后按方向科目重排。</p>';
+}
+
+drawTimer(); renderFocusStats(); renderFocusRecent();
+
+/* ---------- 训练记录 ---------- */
+var DRILLS = load(K28.drills, []);
+fillSelect(document.getElementById('dSubject'), SUBJECTS);
+fillSelect(document.getElementById('dType'), DTYPES);
+document.getElementById('dDate').value = today();
+
+document.getElementById('btnAddDrill').addEventListener('click', function(){
+  var total = parseInt(document.getElementById('dTotal').value, 10);
+  var right = parseInt(document.getElementById('dRight').value, 10);
+  if(isNaN(total) || total <= 0){ toast('题量要大于 0'); return; }
+  if(isNaN(right) || right < 0){ right = 0; }
+  if(right > total){ right = total; }
+  var rec = {
+    id: uid(),
+    date: document.getElementById('dDate').value || today(),
+    subject: document.getElementById('dSubject').value,
+    type: document.getElementById('dType').value,
+    total: total, right: right,
+    min: parseInt(document.getElementById('dMin').value, 10) || 0,
+    note: document.getElementById('dNote').value.trim()
+  };
+  DRILLS.push(rec); save(K28.drills, DRILLS);
+  document.getElementById('dNote').value = '';
+  toast('已保存：' + rec.subject + ' ' + right + '/' + total);
+  renderDrills(); renderInsight();
+});
+
+function rateCls(r){ return r >= 0.8 ? '#0f766e' : (r >= 0.6 ? '#b45309' : '#b91c1c'); }
+
+function renderDrills(){
+  var mon = ymd(mondayOf(new Date()));
+  var total = 0, right = 0, weekTotal = 0, weekRight = 0, weekMin = 0;
+  DRILLS.forEach(function(d){
+    total += d.total; right += d.right;
+    if(d.date >= mon){ weekTotal += d.total; weekRight += d.right; weekMin += (d.min||0); }
+  });
+  var allRate = total ? right/total : 0;
+  var weekRate = weekTotal ? weekRight/weekTotal : 0;
+  document.getElementById('drillStats').innerHTML =
+    '<div class="scard"><b>' + total + '</b><span>累计题量</span></div>' +
+    '<div class="scard"><b>' + (total ? (allRate*100).toFixed(0) + '%' : '—') + '</b><span>总正确率</span></div>' +
+    '<div class="scard"><b>' + weekTotal + '</b><span>本周题量</span></div>' +
+    '<div class="scard"><b>' + (weekTotal ? (weekRate*100).toFixed(0) + '%' : '—') + '</b><span>本周正确率</span></div>' +
+    '<div class="scard"><b>' + weekMin + '</b><span>本周训练分钟</span></div>';
+
+  document.getElementById('drillCount').textContent = DRILLS.length ? '共 ' + DRILLS.length + ' 条' : '';
+  var box = document.getElementById('drillList');
+  if(!DRILLS.length){ box.innerHTML = '<div class="empty">还没有训练记录。做完一套选择题就来记一笔，一个月后就能看出哪一科在拖后腿</div>'; return; }
+  var list = DRILLS.slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).slice(0, 60);
+  box.innerHTML = list.map(function(d){
+    var r = d.total ? d.right/d.total : 0;
+    return '<div class="row"><div class="grow">'
+      + '<div><b>' + esc(d.subject) + '</b> <span style="color:#64748b">· ' + esc(d.type) + '</span>'
+      + ' <span style="color:' + rateCls(r) + ';font-weight:700">' + d.right + '/' + d.total + '（' + (r*100).toFixed(0) + '%）</span></div>'
+      + '<div class="m">' + d.date + (d.min ? ' · ' + d.min + ' 分钟' : '') + (d.note ? ' · ' + esc(d.note) : '') + '</div>'
+      + '</div><button class="x" data-drill="' + d.id + '" title="删除">×</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-drill]').forEach(function(b){
+    b.addEventListener('click', function(){
+      DRILLS = DRILLS.filter(function(x){ return x.id !== b.dataset.drill; });
+      save(K28.drills, DRILLS); renderDrills(); renderInsight(); toast('已删除该条记录');
+    });
+  });
+}
+renderDrills();
+
+/* ---------- 错题复习 ---------- */
+var WRONGS = load(K28.wrong, []);
+fillSelect(document.getElementById('wSubject'), SUBJECTS);
+fillSelect(document.getElementById('wReason'), REASONS);
+
+document.getElementById('btnAddWrong').addEventListener('click', function(){
+  var txt = document.getElementById('wText').value.trim();
+  if(!txt){ toast('至少写一句题目或错在哪'); return; }
+  var w = {
+    id: uid(),
+    subject: document.getElementById('wSubject').value,
+    src: document.getElementById('wSrc').value.trim() || '未注明来源',
+    reason: document.getElementById('wReason').value,
+    text: txt,
+    stage: 0,
+    created: today(),
+    next: addDays(today(), INTERVALS[0]),
+    reviews: 0
+  };
+  WRONGS.push(w); save(K28.wrong, WRONGS);
+  document.getElementById('wText').value = ''; document.getElementById('wSrc').value = '';
+  toast('已收录，' + w.next + ' 提醒你复习');
+  renderWrong(); renderAssistantWrong();
+});
+
+function reviewWrong(id, ok){
+  var w = WRONGS.filter(function(x){ return x.id === id; })[0]; if(!w) return;
+  w.reviews++;
+  if(ok){
+    w.stage = Math.min(w.stage + 1, INTERVALS.length - 1);
+    w.next = addDays(today(), INTERVALS[w.stage]);
+    toast('记住了，下次 ' + w.next + ' 再看');
+  } else {
+    w.stage = 0;
+    w.next = addDays(today(), 1);
+    toast('没关系，明天再来一遍');
+  }
+  save(K28.wrong, WRONGS);
+  renderWrong();
+}
+
+function wrongItem(w, due){
+  var color = SUBCOLOR[w.subject] || '#64748b';
+  return '<div class="row"><div class="grow">'
+    + '<div><span class="tag" style="color:' + color + ';background:' + color + '1a;font-size:11px;padding:2px 8px;border-radius:99px">' + esc(w.subject) + '</span>'
+    + ' <span style="color:#64748b;font-size:12.3px">' + esc(w.src) + ' · ' + esc(w.reason) + '</span></div>'
+    + '<div style="margin-top:4px">' + esc(w.text) + '</div>'
+    + '<div class="m">第 ' + (w.stage+1) + ' 轮 · 已复习 ' + w.reviews + ' 次 · 下次 ' + w.next
+    + (due ? ' · <span style="color:#b45309;font-weight:600">今天到期</span>' : '') + '</div>'
+    + '</div>'
+    + (due
+        ? '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-ok="' + w.id + '">记住了</button><button class="btn sm danger" data-no="' + w.id + '">还没记住</button></div>'
+        : '<button class="x" data-del="' + w.id + '" title="删除">×</button>')
+    + '</div>';
+}
+
+function renderWrong(){
+  var t = today();
+  var due = WRONGS.filter(function(w){ return w.next <= t; }).sort(function(a,b){ return a.next < b.next ? -1 : 1; });
+  var badge = document.getElementById('navBadge');
+  if(due.length){ badge.hidden = false; badge.textContent = due.length; } else { badge.hidden = true; }
+
+  document.getElementById('wrongDue').textContent = due.length ? due.length + ' 条到期' : '';
+  var dueBox = document.getElementById('wrongDueList');
+  dueBox.innerHTML = due.length ? due.map(function(w){ return wrongItem(w, true); }).join('')
+    : '<div class="empty">今天没有到期的错题。错题的价值在于按时回看，而不是收集得越多越好</div>';
+
+  document.getElementById('wrongAllCount').textContent = WRONGS.length ? '共 ' + WRONGS.length + ' 条' : '';
+  var allBox = document.getElementById('wrongAllList');
+  allBox.innerHTML = WRONGS.length ? WRONGS.slice().sort(function(a,b){ return a.created < b.created ? 1 : -1; }).map(function(w){ return wrongItem(w, false); }).join('')
+    : '<div class="empty">错题本还是空的</div>';
+
+  document.querySelectorAll('#page-wrong [data-ok]').forEach(function(b){
+    b.addEventListener('click', function(){ reviewWrong(b.dataset.ok, true); });
+  });
+  document.querySelectorAll('#page-wrong [data-no]').forEach(function(b){
+    b.addEventListener('click', function(){ reviewWrong(b.dataset.no, false); });
+  });
+  document.querySelectorAll('#page-wrong [data-del]').forEach(function(b){
+    b.addEventListener('click', function(){
+      WRONGS = WRONGS.filter(function(x){ return x.id !== b.dataset.del; });
+      save(K28.wrong, WRONGS); renderWrong(); renderAssistantWrong(); toast('已删除这条错题');
+    });
+  });
+}
+renderWrong();
+
+/* ---------- 学习洞察 ---------- */
+function renderOverviewStats(){
+  var t = today(), mon = ymd(mondayOf(new Date()));
+  var wMin = 0, wCnt = 0, wQ = 0, wR = 0;
+  FOCUS.forEach(function(s){ var k = ymd(new Date(s.ts)); if(k >= mon && k <= t){ wMin += s.min; wCnt++; } });
+  DRILLS.forEach(function(d){ if(d.date >= mon){ wQ += d.total; wR += d.right; } });
+  var dueCnt = WRONGS.filter(function(w){ return w.next <= t; }).length;
+  var doneN = 0;
+  TASKS.forEach(function(x){ if(DONE[x.id]) doneN++; });
+  var el = document.getElementById('ovStats');
+  if(!el) return;
+  el.innerHTML =
+    '<div class="scard"><b>' + (wMin/60).toFixed(1) + 'h</b><span>本周专注</span></div>' +
+    '<div class="scard"><b>' + wQ + '</b><span>本周做题</span></div>' +
+    '<div class="scard"><b>' + (wQ ? (wR/wQ*100).toFixed(0) + '%' : '—') + '</b><span>本周正确率</span></div>' +
+    '<div class="scard"><b>' + dueCnt + '</b><span>到期错题</span></div>' +
+    '<div class="scard"><b>' + doneN + '/' + TASKS.length + '</b><span>模板任务完成</span></div>';
+}
+renderOverviewStats();
+
+function renderInsight(){
+  // 近 7 天
+  var days = [], i;
+  for(i = 6; i >= 0; i--){
+    var d = new Date(); d.setDate(d.getDate() - i);
+    days.push({d: d, key: ymd(d), min: 0});
+  }
+  FOCUS.forEach(function(s){
+    var k = ymd(new Date(s.ts));
+    days.forEach(function(x){ if(x.key === k) x.min += s.min; });
+  });
+  var maxMin = Math.max.apply(null, days.map(function(x){ return x.min; }).concat([30]));
+  var chart = document.getElementById('chartFocus');
+  chart.innerHTML = days.map(function(x){
+    var h = Math.round(x.min / maxMin * 100);
+    var lbl = (x.d.getMonth()+1) + '/' + x.d.getDate();
+    return '<div class="col"><div class="val"' + (x.min ? '' : ' style="color:#cbd5e1;font-weight:400"') + '>' + x.min + '</div>'
+      + '<div class="bar' + (x.min ? '' : ' zero') + '" style="height:' + (x.min ? Math.max(h, 4) : 2) + '%"></div>'
+      + '<div class="lbl">' + lbl + '</div></div>';
+  }).join('');
+
+  // 各科时长（近 30 天）
+  var since = ymd((function(){ var d = new Date(); d.setDate(d.getDate()-30); return d; })());
+  var bySub = {};
+  SUBJECTS.forEach(function(s){ bySub[s] = 0; });
+  FOCUS.forEach(function(s){ if(ymd(new Date(s.ts)) >= since){ bySub[s.subject] = (bySub[s.subject]||0) + s.min; } });
+  var maxSub = Math.max.apply(null, SUBJECTS.map(function(s){ return bySub[s]; }).concat([30]));
+  document.getElementById('subjFocus').innerHTML = SUBJECTS.map(function(s){
+    var v = bySub[s]; var p = Math.round(v / maxSub * 100);
+    return '<div class="hbar"><span>' + s.replace('408 ','') + '</span><div class="track2"><i style="width:' + p + '%;background:' + (SUBCOLOR[s]||'#64748b') + '"></i></div><span class="v">' + v + ' 分</span></div>';
+  }).join('');
+
+  // 各科正确率
+  var stat = {};
+  DRILLS.forEach(function(d){
+    if(!stat[d.subject]) stat[d.subject] = {t:0, r:0};
+    stat[d.subject].t += d.total; stat[d.subject].r += d.right;
+  });
+  document.getElementById('subjRate').innerHTML = SUBJECTS.map(function(s){
+    var x = stat[s]; var rate = x && x.t ? x.r/x.t : null;
+    var p = rate == null ? 0 : Math.round(rate*100);
+    return '<div class="hbar"><span>' + s.replace('408 ','') + '</span><div class="track2"><i style="width:' + p + '%;background:' + (rate == null ? '#cbd5e1' : rateCls(rate)) + '"></i></div><span class="v">' + (rate == null ? '无记录' : p + '%') + '</span></div>';
+  }).join('');
+
+  // 本周
+  var mon = ymd(mondayOf(new Date()));
+  var wMin = 0, wCnt = 0, wQ = 0, wR = 0;
+  FOCUS.forEach(function(s){ var k = ymd(new Date(s.ts)); if(k >= mon && k <= today()){ wMin += s.min; wCnt++; } });
+  DRILLS.forEach(function(d){ if(d.date >= mon){ wQ += d.total; wR += d.right; } });
+  var dueCnt = WRONGS.filter(function(w){ return w.next <= today(); }).length;
+  document.getElementById('insightStats').innerHTML =
+    '<div class="scard"><b>' + (wMin/60).toFixed(1) + 'h</b><span>本周专注</span></div>' +
+    '<div class="scard"><b>' + wCnt + '</b><span>完成番茄</span></div>' +
+    '<div class="scard"><b>' + wQ + '</b><span>本周做题</span></div>' +
+    '<div class="scard"><b>' + (wQ ? (wR/wQ*100).toFixed(0) + '%' : '—') + '</b><span>本周正确率</span></div>' +
+    '<div class="scard"><b>' + dueCnt + '</b><span>到期错题</span></div>';
+
+  // 自动诊断
+  var tips = [];
+  if(!FOCUS.length){ tips.push('还没有任何专注记录。先从今天 25 分钟开始，比规划一周更有用。'); }
+  else {
+    var last7 = days.reduce(function(a,b){ return a + b.min; }, 0);
+    if(last7 < 300) tips.push('近 7 天专注 ' + (last7/60).toFixed(1) + ' 小时，低于 5 小时。按目标科目的量，这个投入不够，先保证每天 2 小时有效专注。');
+    if(wMin >= 300 && wQ === 0) tips.push('本周专注 ' + (wMin/60).toFixed(1) + ' 小时但做题记录为 0：可能是「只看不练」的假努力状态。给主科安排一次 20 题限时训练，用正确率验证学习效果。');
+    var zeroDays = days.filter(function(x){ return x.min === 0; }).length;
+    if(zeroDays >= 3) tips.push('近 7 天有 ' + zeroDays + ' 天完全没启动计时。断档比时长不足更伤，恢复时先做 25 分钟。');
+  }
+  var weak = SUBJECTS.filter(function(s){ var x = stat[s]; return x && x.t >= 20 && x.r/x.t < 0.6; });
+  if(weak.length) tips.push('正确率低于 60%：' + weak.join('、') + '。这几科先回到教材和课后题，暂时不要开新章节。');
+  var untouched = SUBJECTS.filter(function(s){ return !stat[s] || stat[s].t === 0; });
+  if(untouched.length) tips.push('还没有训练记录：' + untouched.join('、') + '。各科都要有记录，否则后期无法判断该补哪科。');
+  if(dueCnt >= 10) tips.push('有 ' + dueCnt + ' 条错题到期未复习。错题积压会迅速失效，今天先清 10 条。');
+  if(!tips.length) tips.push('数据看起来在正轨上：本周有 ' + wQ + ' 题记录，正确率 ' + (wQ ? (wR/wQ*100).toFixed(0) : 0) + '%。保持节奏，下一周把薄弱科目的记录补上即可。');
+  document.getElementById('advice').innerHTML = tips.map(function(t){ return '<div class="advice">' + t + '</div>'; }).join('');
+}
+renderInsight();
+
+/* ---------- AI 助手 ---------- */
+var curAsst = 'week';
+function subjectSummary(){
+  var stat = {};
+  DRILLS.forEach(function(d){ if(!stat[d.subject]) stat[d.subject] = {t:0,r:0}; stat[d.subject].t += d.total; stat[d.subject].r += d.right; });
+  return SUBJECTS.map(function(s){
+    var x = stat[s];
+    return s + '：' + (x ? x.r + '/' + x.t + '（' + (x.r/x.t*100).toFixed(0) + '%）' : '无记录');
+  }).join('；');
+}
+function weekSnapshot(){
+  var mon = ymd(mondayOf(new Date()));
+  var min = 0, cnt = 0, q = 0, r = 0;
+  FOCUS.forEach(function(s){ if(ymd(new Date(s.ts)) >= mon) { min += s.min; cnt++; } });
+  DRILLS.forEach(function(d){ if(d.date >= mon){ q += d.total; r += d.right; } });
+  return {min:min, cnt:cnt, q:q, r:r};
+}
+function daysLeft(){ return Math.max(0, Math.ceil((EXAM - new Date()) / 86400000)); }
+
+function buildAsst(){
+  var wk = weekSnapshot();
+  var due = WRONGS.filter(function(w){ return w.next <= today(); }).length;
+  var head = '背景：我在准备考研' + (CHOICE ? ('，已确认方向：' + CHOICE.n + '，初试科目：' + CHOICE.sub) : '，方向待定，可在「选专业」页确认') + '。今天是 ' + today() + '。\n';
+  var data = '我这周的实际数据：\n- 专注 ' + (wk.min/60).toFixed(1) + ' 小时，完成 ' + wk.cnt + ' 段\n- 做题 ' + wk.q + ' 题，正确 ' + wk.r + ' 题' + (wk.q ? '（' + (wk.r/wk.q*100).toFixed(0) + '%）' : '') + '\n- 各科累计正确率：' + subjectSummary() + '\n- 到期未复习错题 ' + due + ' 条\n';
+  var tail = {
+    week: '请诊断我这一周：1）投入量与我的科目需求相比是偏少、合适还是过量；2）指出最该优先补的一科并说明依据；3）给下周 3 个可验收任务；4）提醒我这一周最可能忽略的一件事。直接给判断，不要鼓励。',
+    plan: '请据此生成本周计划表：列日期、时段、科目、具体任务、预计时长、验收标准。要求：主科每天固定时段，专业课按轮转推进，每天不超过两科；任务颗粒度不超过 2 小时；周日留复盘。',
+    weak: '请定位我的薄弱环节：1）按「分值 × 当前正确率 × 提升空间」排序，给出最值得投入的三科顺序；2）每科指出最可能的具体薄弱章节（结合大纲推断，并标注是推断）；3）给出 14 天的补强安排。',
+    buddy: '现在扮演我的学习搭子，像朋友一样说话，不要说教。先问我三个问题：今天学了什么、卡在哪里、明天第一件事是什么。等我回答后：1）用一两句点评今天的完成质量，好坏都说；2）指出我可能高估或低估的地方；3）给我明天的第一个启动动作，要小到 10 分钟能开始。',
+    mood: '我最近的状态：【如实描述，如焦虑、失眠、学不进去、总想刷手机】。请：1）帮我把「我很焦虑」拆成 3 个具体可解决的小问题；2）判断这是计划太满、睡眠不足还是假努力（只看不练），说明判断依据；3）给 3 条今天就能做的小动作，每条 30 分钟以内，不要空喊加油。',
+    mock: '我要做一次全真模考。请按我的初试科目，各给一份 3 小时时间分配方案（遇到卡题怎么取舍），最后说明模考后应该记录哪些数据，方便我回来做分析。'
+  };
+  return head + data + tail[curAsst];
+}
+function renderAsst(){
+  document.getElementById('asstPrompt').textContent = buildAsst();
+  var wk = weekSnapshot();
+  document.getElementById('asstMeta').textContent = '已带入：本周 ' + (wk.min/60).toFixed(1) + ' 小时 · ' + wk.q + ' 题 · 错题到期 ' + WRONGS.filter(function(w){ return w.next <= today(); }).length + ' 条';
+}
+document.getElementById('asstRow').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if(!b) return;
+  curAsst = b.dataset.a;
+  document.querySelectorAll('#asstRow .chip').forEach(function(c){ c.classList.remove('on'); });
+  b.classList.add('on'); renderAsst();
+});
+document.getElementById('asstCopy').addEventListener('click', function(){
+  copyText(document.getElementById('asstPrompt').textContent, this);
+});
+
+function renderAssistantWrong(){
+  var sel = document.getElementById('asstWrong');
+  if(!WRONGS.length){
+    sel.innerHTML = '<option value="">错题本为空，先去「错题」页收录一条</option>';
+    document.getElementById('asstWrongPrompt').textContent = '（还没有可选的错题）';
+    return;
+  }
+  sel.innerHTML = WRONGS.map(function(w){
+    return '<option value="' + w.id + '">' + esc(w.subject) + ' · ' + esc(w.src) + ' · ' + esc(w.text.slice(0, 26)) + '</option>';
+  }).join('');
+  updateAsstWrong();
+}
+function updateAsstWrong(){
+  var id = document.getElementById('asstWrong').value;
+  var w = WRONGS.filter(function(x){ return x.id === id; })[0];
+  var box = document.getElementById('asstWrongPrompt');
+  if(!w){ box.textContent = '（还没有可选的错题）'; return; }
+  box.textContent = '这是我的 408／考研错题，请按考研标准讲透。\n\n科目：' + w.subject + '\n来源：' + w.src + '\n错因（我自己判断的）：' + w.reason + '\n题目与我的错误：' + w.text + '\n\n请输出：\n1）题目真正在考哪个考点，属于哪一章；\n2）我错在哪一步，为什么容易错；\n3）正确的完整解法，计算题要写出每一步；\n4）一道同源变式题（只改一个条件），先不要给答案；\n5）一句话总结，方便我抄进错题本。';
+}
+document.getElementById('asstWrong').addEventListener('change', updateAsstWrong);
+document.getElementById('asstWrongCopy').addEventListener('click', function(){
+  copyText(document.getElementById('asstWrongPrompt').textContent, this);
+});
+renderAsst(); renderAssistantWrong();
+
+/* ---------- 资料与节点 ---------- */
+var RES_GROUPS = [
+  {g:'408 统考', items:[
+    ['王道《数据结构复习指导》','主线教材，配 408 真题章节题'],
+    ['王道《计算机组成原理复习指导》','45 分，计算题全靠这本'],
+    ['王道《操作系统复习指导》','PV 与地址转换是固定大题'],
+    ['王道《计算机网络复习指导》','25 分，记忆为主'],
+    ['408 历年真题（2009 年起）','至少 15 年，10 月后按年份限时'],
+    ['408 模拟卷','只用来练时间，不用来评分']
+  ]},
+  {g:'数学二', items:[
+    ['基础阶段讲义（跟一位老师）','不要同时跟两个老师'],
+    ['660 题','基础到强化过渡'],
+    ['880 题','强化阶段主力'],
+    ['数学二历年真题','2010 年起，留近三年做模考'],
+    ['模拟卷 8 套','11 月使用']
+  ]},
+  {g:'英语二', items:[
+    ['词汇书或背词 App','每天 30 分钟，滚动到考前'],
+    ['英语二真题（2010 年起）','阅读精读的主力材料'],
+    ['长难句讲义','前 100 句决定阅读速度'],
+    ['作文模板与句型库','自己整理，不要直接背别人的']
+  ]},
+  {g:'政治', items:[
+    ['精讲精练类教材','9 月后开始'],
+    ['1000 题','只做选择题，两遍'],
+    ['背诵手册','11 月后'],
+    ['肖八、肖四','选择题 + 主观题']
+  ]},
+  {g:'工具与习惯', items:[
+    ['四本纸质错题本','408 四科分开记'],
+    ['A4 白纸一叠','手写代码和计算题专用'],
+    ['本页计时器','代替手机，避免分心'],
+    ['准考证与证件袋','12 月前准备好']
+  ]}
+];
+var RESCHECK = load(K28.res, {});
+
+function renderRes(){
+  var total = 0, done = 0;
+  document.getElementById('resList').innerHTML = RES_GROUPS.map(function(grp){
+    var heads = '<div style="grid-column:1/-1;font-size:13px;font-weight:700;color:#334155;margin:8px 0 2px">' + esc(grp.g) + '</div>';
+    var items = grp.items.map(function(it){
+      var key = grp.g + '|' + it[0];
+      total++; if(RESCHECK[key]) done++;
+      return '<label class="res"><input type="checkbox" data-res="' + esc(key) + '"' + (RESCHECK[key] ? ' checked' : '') + '>'
+        + '<span><span class="rname">' + esc(it[0]) + '</span><span class="rsub">' + esc(it[1]) + '</span></span></label>';
+    }).join('');
+    return heads + items;
+  }).join('');
+  document.getElementById('resCount').textContent = '已备齐 ' + done + ' / ' + total;
+  document.querySelectorAll('#resList input[data-res]').forEach(function(b){
+    b.addEventListener('change', function(){
+      if(b.checked){ RESCHECK[b.dataset.res] = true; } else { delete RESCHECK[b.dataset.res]; }
+      save(K28.res, RESCHECK); renderRes();
+    });
+  });
+}
+renderRes();
+
+var NODES = [
+  {d:'2026-12-20', t:'完成矿大信息核对', note:'目录、复试线、复试科目、导师方向'},
+  {d:'2027-03-01', t:'基础阶段正式开始', note:'数学二 + 数据结构 + 组成原理'},
+  {d:'2027-07-01', t:'暑假强化开始', note:'408 四科全部启动'},
+  {d:'2027-09-15', t:'招生目录与大纲发布', note:'核对 085411 科目是否变动，重点看数学一/二'},
+  {d:'2027-09-24', t:'预报名（预估）', note:'以研招网公告为准'},
+  {d:'2027-10-05', t:'正式报名开始（预估）', note:'报考点按户籍或学籍选'},
+  {d:'2027-10-25', t:'报名截止（预估）', note:'不要拖到最后一天'},
+  {d:'2027-11-05', t:'网上确认（预估）', note:'照片、学历学籍核验'},
+  {d:'2027-12-18', t:'打印准考证（预估）', note:'多打几份，订酒店'},
+  {d:'2027-12-25', t:'初试第一天', note:'上午政治，下午英语二'},
+  {d:'2027-12-26', t:'初试第二天', note:'上午数学二，下午 408'},
+  {d:'2028-02-20', t:'成绩公布（预估）', note:'同步准备复试材料'},
+  {d:'2028-03-20', t:'复试（预估）', note:'以学院复试细则为准'}
+];
+
+function renderTimeline(){
+  var t = today();
+  document.getElementById('timeline').innerHTML = NODES.map(function(n){
+    var diff = dayDiff(t, n.d);
+    var cls = diff < 0 ? 'line-item past' : (diff === 0 ? 'line-item today' : 'line-item');
+    var left = diff > 0 ? ('还有 ' + diff + ' 天') : (diff === 0 ? '就是今天' : ('已过 ' + (-diff) + ' 天'));
+    return '<div class="' + cls + '"><span class="d">' + n.d + '</span>'
+      + '<span><b style="font-weight:600">' + esc(n.t) + '</b><span style="display:block;color:#9aa1ae;font-size:12.2px;line-height:1.5">' + esc(n.note) + '</span></span>'
+      + '<span class="left' + (diff < 0 ? ' past' : '') + '">' + left + '</span></div>';
+  }).join('');
+}
+renderTimeline();
+
+
+/* ================= 一条龙 ================= */
+var PIPELINE = [
+ {t:'01 · 决定要不要考研', goal:'想清楚为什么考，选定学习形式', acts:'列出 2–3 个真实理由（就业 / 学术 / 城市 / 学历）；确定学硕还是专硕（培养方式、学费、读博路径不同）；和家人统一时间与经济成本的预期。', tool:'「选专业」页顶部的考研速览 + 「复盘」页写理由', go:'major', pit:'最隐蔽的坑：因为别人都考所以我考。理由不清晰的人，9 月最容易弃考。'},
+ {t:'02 · 选专业', goal:'确定一级方向：考什么、考几门、和本科差多远', acts:'用「选专业」页填画像，得到匹配的 3–5 个方向；核对每个方向的初试科目（是否考数学、几门背诵课）；找 2–3 个在读学长学姐验证就业与课业。', tool:'本工作台「选专业」页 + 生成的咨询提示词', pit:'只看热门排名、不看科目结构——数学不好却选了考数一的赛道是硬伤。', go:'major'},
+ {t:'03 · 选院校', goal:'把方向落到 3 所具体院校（冲 / 稳 / 保）', acts:'查招生目录：专业代码、统考名额、推免占比；收集近三年复试线与拟录取名单，看平均分而非最低分；确认复试科目、是否保护一志愿。', tool:'「择校」页：条件筛选生成调研提示词 + 院校对比表 + 冲稳保规则', pit:'只看总名额不看推免占比；用复试最低分当安全线。', go:'school'},
+ {t:'04 · 定计划', goal:'把一年的仗拆成可勾选的任务', acts:'确认数学一/二、英语一/二、专业课代码；按阶段生成任务清单，每条写验收标准；对齐本校课表，找出每周固定空闲块。', tool:'路线图（61 条任务可当模板改）+ 周课表', pit:'计划只写「复习数学」这种不可验收的动作。', go:'roadmap'},
+ {t:'05 · 备考执行', goal:'让数据代替感觉，按节奏推进', acts:'每天：专注计时 + 训练记录 + 到期错题回炉；每周：周复盘 + AI 周诊断；每月：对照路线图校准阶段进度。', tool:'专注 / 记录 / 错题 / 洞察 / 助手', pit:'只计时不复盘，或只刷题不记错因。', go:'focus'},
+ {t:'06 · 报考（9–11 月）', goal:'不要在流程上翻车', acts:'9 月中下旬：核对新目录与大纲，科目变了立刻调整计划；10 月正式报名，报考点按户籍或学籍选；11 月初网上确认（照片、学籍核验）。', tool:'资料与节点页的倒计时提醒', pit:'拖到最后一天报名，或网上确认漏传材料。', go:'resources'},
+ {t:'07 · 初试与复试（12 月起）', goal:'初试拿分，复试拿结果', acts:'考前一周只看错题与框架，调好作息；初试后立刻估分并准备复试材料（简历、成绩单、研究兴趣陈述）；出分后过线全力复试，擦线两手准备调剂。', tool:'提示词库 →「复试准备」「跨考研究兴趣陈述」', pit:'初试后完全放松，等出分再准备复试，时间根本不够。', go:'prompts'},
+ {t:'08 · 调剂与录取（3–4 月）', goal:'有学上，而且上得值', acts:'调剂系统开放前列好 10 所备选院校并逐一确认名额；确认拟录取后跟进政审、体检、档案转递；录取后提前联系导师，规划读研方向。', tool:'提示词库 →「导师方向调研」', pit:'调剂只盯名校不保底；档案与政审材料拖着不办。', go:'prompts'}
+];
+var PL_DONE = load('ky28:pipeline', {});
+
+function renderPipeline(){
+  var box = document.getElementById('plTimeline');
+  var cur = -1;
+  for(var i=0;i<PIPELINE.length;i++){ if(!PL_DONE[i]){ cur = i; break; } }
+  var html = '';
+  PIPELINE.forEach(function(st, i){
+    var done = !!PL_DONE[i];
+    var isCur = (i === cur);
+    var cls = 'pl-stage' + (done ? ' done' : '') + (isCur ? ' cur' : '');
+    var badge = done ? '<span class="badge done">已完成</span>' : (isCur ? '<span class="badge cur">进行中</span>' : '<span class="badge">未开始</span>');
+    html += '<div class="' + cls + '">'
+      + '<div class="pl-head"><h3>' + st.t + '</h3>' + badge
+      + '<label><input type="checkbox" data-pl="' + i + '"' + (done ? ' checked' : '') + '> 标记完成</label></div>'
+      + '<div class="pl-body">'
+      + '<div class="k"><b>阶段目标：</b>' + st.goal + '</div>'
+      + '<div class="k"><b>关键动作：</b>' + st.acts + '</div>'
+      + '<div class="k"><b>用哪个工具：</b><span class="go" data-go="' + (st.go||'') + '" role="button" tabindex="0">' + st.tool + '<i class="arrow">去这里 →</i></span></div>'
+      + '<div class="k"><b>避坑：</b>' + st.pit + '</div>'
+      + '</div></div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('input[data-pl]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var i = +cb.dataset.pl;
+      if(cb.checked){ PL_DONE[i] = true; } else { delete PL_DONE[i]; }
+      save('ky28:pipeline', PL_DONE);
+      renderPipeline();
+    });
+  });
+  box.querySelectorAll('.go[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var g = el.dataset.go;
+      if(!g) return;
+      var btn = document.querySelector('#nav button[data-page="' + g + '"]');
+      if(btn) btn.click();
+    });
+  });
+}
+renderPipeline();
+
+/* ================= 选专业 ================= */
+var MAJORS = [
+ {n:'计算机 / 软件工程（学硕·专硕）', cat:'工学', math:5, mem:2, code:5, friend:3, comp:5, career:5, sub:'政治、英语，数学一或数学二（看学硕/专硕与院校），专业课 408 统考或院校自命题（各校不同）', fit:'数学扎实、喜欢写代码、能坐得住的人', car:'开发、算法、大模型、国企银行科技岗', note:'先决定统考还是自命题：选 408 的院校覆盖四科但资料通用，选自命题的只考 1–2 门但必须先定院校再定书单'},
+ {n:'电子信息（含大数据 / 人工智能专硕 0854）', cat:'工学', math:4, mem:2, code:4, friend:3, comp:4, career:5, sub:'政治、英语，数学一或数学二，专业课 408 / 数据结构 / 信号系统等（分方向，各校自命题为主）', fit:'数学较好、对数据和智能方向感兴趣', car:'数据工程师、算法、智能制造', note:'部分院校考自命题，注意核实代码'},
+ {n:'电气工程', cat:'工学', math:5, mem:1, code:2, friend:2, comp:4, career:5, sub:'政治、英语一、数学一，专业课电路或院校自命题', fit:'数学强、本科相近（电气自动化）', car:'国家电网、发电集团、电力设计院', note:'电网就业带动热度，跨考需电路基础'},
+ {n:'机械 / 动能 / 土木（工学）', cat:'工学', math:5, mem:1, code:2, friend:3, comp:3, career:4, sub:'政治、英语，数学一或数学二，专业课理论力学 / 材料力学 / 传热等（各校自命题）', fit:'本科工科、数学物理基础好', car:'装备制造、汽车、建筑基建', note:'传统工科竞争相对温和，就业看行业周期'},
+ {n:'材料 / 化工 / 环境（工学）', cat:'工学', math:4, mem:3, code:2, friend:3, comp:2, career:2, sub:'政治、英语，数学二，专业课物理化学 / 有机化学等（各校自命题）', fit:'化学实验背景、想低竞争上工科', car:'新能源材料、半导体材料、环保', note:'读研方向选择比学校名头更重要'},
+ {n:'金融专硕（431）', cat:'经管', math:3, mem:3, code:1, friend:4, comp:5, career:4, sub:'政治、英语二，数学三或 396 经济类联考（各校不同），专业课 431 金融学综合', fit:'数学尚可、表达好、想去金融机构', car:'银行、券商、基金、监管机构', note:'顶级院校竞争极烈，建议冲稳保拉开档次'},
+ {n:'应用统计（432）', cat:'经管', math:4, mem:2, code:2, friend:3, comp:4, career:4, sub:'政治、英语，数学三，专业课 432 统计学', fit:'数学好、想转数据方向的理科生', car:'数据分析、量化、互联网', note:'与大数据就业衔接好，数理要求不低'},
+ {n:'会计专硕 MPAcc（199）', cat:'经管', math:2, mem:2, code:1, friend:5, comp:5, career:4, sub:'199 管理类综合能力 + 英语二（初试不考政治和专业课，复试再考）', fit:'数学一般但逻辑强、想留在财会审计', car:'会计师事务所、企业财务、银行', note:'跨考门槛最低但竞争白热化，复试刷人狠'},
+ {n:'工商管理 MBA / 公共管理 MPA', cat:'经管', math:2, mem:2, code:1, friend:4, comp:3, career:3, sub:'199 管理类综合能力 + 英语二', fit:'有工作经验的在职考生', car:'管理岗、公务员事业单位', note:'应届本科毕业生不能报考，需工作年限'},
+ {n:'法律硕士（非法学）', cat:'法学', math:0, mem:5, code:1, friend:5, comp:4, career:3, sub:'政治、英语一，398 法硕联考专业基础 + 498 法硕联考综合（全国统考）', fit:'背诵强、逻辑清晰、任何本科背景', car:'法检系统、律所、企业法务、公务员', note:'全国统考、不考数学，跨考最规范的选择之一'},
+ {n:'教育学（311 / 333）', cat:'文教', math:0, mem:5, code:1, friend:5, comp:4, career:3, sub:'政治、英语，专业课 311 教育学统考（学硕）或 333 教育综合 + 院校专业课（专硕）', fit:'背诵能力强、想去学校和教育行业', car:'中小学教师、教育机构、教育行政', note:'背诵量极大，尽早开始滚动背诵'},
+ {n:'汉语国际教育', cat:'文教', math:0, mem:4, code:1, friend:5, comp:3, career:2, sub:'政治、英语，354 汉语基础 + 445 汉语国际教育基础', fit:'文科背景、英语尚可、想教中文', car:'国际中文教育、中小学语文', note:'部分院校海外实习机会多'},
+ {n:'新闻与传播专硕', cat:'文教', math:0, mem:4, code:2, friend:5, comp:5, career:3, sub:'政治、英语二，334 + 440（各校自命题为主）', fit:'表达强、关注热点、写作能力好', car:'媒体、大厂内容运营、公关', note:'分数线普遍很高，注意公共课拉分'},
+ {n:'翻译硕士 MTI', cat:'文教', math:0, mem:4, code:1, friend:4, comp:3, career:3, sub:'政治、211 翻译硕士英语 + 357 英语翻译基础 + 448 汉语写作与百科', fit:'外语功底扎实的人', car:'翻译、外贸、涉外岗位', note:'语言类考试无法突击，吃长期积累'},
+ {n:'心理学（312 / 专硕）', cat:'文教', math:2, mem:4, code:1, friend:4, comp:3, career:3, sub:'政治、英语，专业课 312 心理学统考或院校自命题（均含统计与实验）', fit:'对人有好奇心、能接受统计', car:'学校心理教师、HR、用户体验', note:'学硕常考统计实验，别低估数理部分'},
+ {n:'马克思主义理论', cat:'文教', math:0, mem:5, code:1, friend:5, comp:2, career:3, sub:'政治、英语，两门院校自命题专业课（背诵为主）', fit:'背诵强、想进高校或体制内', car:'高校辅导员、党政机关、中学政治教师', note:'近年热度上升，复试常问时政理解'},
+ {n:'临床医学专硕', cat:'医学', math:1, mem:5, code:1, friend:1, comp:4, career:4, sub:'政治、英语一，306 临床医学综合能力（西医）或 307 中医综合', fit:'医学本科在读（基本不接受跨考）', car:'医院规培、临床医师', note:'跨考限制极严，仅供医学本专业参考'},
+ {n:'公共卫生与预防医学', cat:'医学', math:2, mem:4, code:1, friend:3, comp:2, career:3, sub:'政治、英语，专业课 353 卫生综合（含统计与流行病学，各校自命题）', fit:'医学或生物背景、想进疾控系统', car:'疾控、海关、卫生健康系统', note:'统计流病需要一定数理能力'},
+ {n:'药学 / 生物与医药', cat:'医学', math:2, mem:4, code:2, friend:3, comp:3, career:3, sub:'政治、英语，专业课 349 药学综合或有机 / 生化（各校自命题）', fit:'化学生物基础、想去药企研发', car:'药企研发注册、CRO、检验', note:'有机化学是大多数院校的门槛课'},
+ {n:'农学（农艺与种业等专硕）', cat:'农林', math:2, mem:3, code:1, friend:4, comp:1, career:2, sub:'政治、英语，314 数学（农）或 315 化学（农），专业课 414 植物生理学与生物化学等', fit:'想稳妥上岸、不排斥研究方向', car:'种业、农业技术、基层公务员', note:'竞争最小的一档，适合求稳策略'},
+ {n:'体育硕士', cat:'艺体', math:0, mem:3, code:1, friend:4, comp:2, career:2, sub:'政治、英语二，专业课 346 体育综合', fit:'有体育特长或体育本科', car:'学校体育教师、健身行业', note:'多数院校有技能测试环节'},
+ {n:'艺术硕士（设计 / 美术等）', cat:'艺体', math:0, mem:2, code:2, friend:2, comp:3, career:2, sub:'政治、英语一/二，专业课手绘 / 创作 + 理论（各校自命题）', fit:'有长期专业训练功底的人', car:'设计公司、院校、文创', note:'专业功底无法速成，跨考需谨慎'}
+];
+var UG = ['文史哲','经管','法学','理学','工学','农林','医学','艺术'];
+var HS = ['偏理科（物理类）','文理均衡','偏文科（历史类）'];
+var LEVEL = ['1 · 很弱','2 · 偏弱','3 · 一般','4 · 较好','5 · 很强'];
+var GOALS = ['就业优先','学术深造','提升学历'];
+var RISKS = ['求稳为主','可以冲一冲'];
+var SPANS = ['只考本专业相关','可以跨相关领域','完全跨考也行'];
+
+var CHOICE_KEY = 'ky28:majorChoice';
+var CHOICE = load(CHOICE_KEY, null);
+var MKEY = 'ky28:major';
+var MDEF = {ug:1, hs:1, math:3, mem:3, code:3, goal:0, risk:1, span:1};
+var MPROFILE = load(MKEY, MDEF);
+if(MPROFILE.hs === undefined) MPROFILE.hs = 1; /* 兼容旧数据 */
+
+function fillMajSelect(id, arr, val){
+  var el = document.getElementById(id);
+  el.innerHTML = arr.map(function(x){ return '<option>' + x + '</option>'; }).join('');
+  el.value = arr[val];
+}
+fillMajSelect('mUg', UG, MPROFILE.ug);
+fillMajSelect('mHs', HS, MPROFILE.hs);
+fillMajSelect('mMath', LEVEL, MPROFILE.math);
+fillMajSelect('mMem', LEVEL, MPROFILE.mem);
+fillMajSelect('mCode', LEVEL, MPROFILE.code);
+fillMajSelect('mGoal', GOALS, MPROFILE.goal);
+fillMajSelect('mRisk', RISKS, MPROFILE.risk);
+fillMajSelect('mSpan', SPANS, MPROFILE.span);
+
+function readProfile(){
+  return {
+    ug: document.getElementById('mUg').selectedIndex,
+    hs: document.getElementById('mHs').selectedIndex,
+    math: document.getElementById('mMath').selectedIndex + 1,
+    mem: document.getElementById('mMem').selectedIndex + 1,
+    code: document.getElementById('mCode').selectedIndex + 1,
+    goal: document.getElementById('mGoal').selectedIndex,
+    risk: document.getElementById('mRisk').selectedIndex,
+    span: document.getElementById('mSpan').selectedIndex
+  };
+}
+
+function catIndex(name){
+  return ['文史哲','经管','法学','理学','工学','农林','医学','艺术'].indexOf(name);
+}
+var MAJCAT = {catOf: function(cat){
+  var m = {'工学':4,'经管':1,'法学':2,'文教':0,'医学':6,'农林':5,'艺体':7};
+  return m[cat] === undefined ? 3 : m[cat];
+}};
+
+function scoreMajor(m, p){
+  var gap = function(need, have, k){ return Math.max(0, need - have) * k; };
+  var s = 100;
+  s -= gap(m.math, p.math, 2.2);
+  s -= gap(m.mem, p.mem, 1.8);
+  s -= gap(m.code, p.code, 1.4);
+  if(p.span === 0 && m.friend < 4) s -= 60;
+  if(p.span === 1 && m.friend < 3) s -= 35;
+  if(p.risk === 0) s -= m.comp * 5; else s -= Math.max(0, m.comp - 4) * 8;
+  if(p.goal === 0) s += (m.career - 3) * 5;
+  if(p.goal === 1) s += (5 - m.comp) * 2 + (m.code >= 4 ? 3 : 0);
+  var ci = MAJCAT.catOf(m.cat);
+  if(ci === p.ug) s += 4;
+  if(p.hs === 0 && ci === 4) s += 5;   /* 高中理科 × 工学：数理底子衔接 */
+  if(p.hs === 0 && ci === 1) s += 2;   /* 高中理科 × 经管：数三/396 有底子 */
+  if(p.hs === 2 && ci === 0) s += 5;   /* 高中文科 × 文教/文史哲：背诵积累直接可用 */
+  if(p.hs === 2 && ci === 2) s += 2;   /* 高中文科 × 法学：同样吃背诵与写作 */
+  return Math.max(0, Math.min(100, s));
+}
+
+function whyMajor(m, p, s){
+  var r = [];
+  if(m.math >= 4 && p.math >= 4) r.push('数学要求高，与你的数学水平匹配');
+  else if(m.math <= 2) r.push('基本不考数学或数学要求低');
+  else r.push('数学要求中等，按现有水平够得着');
+  if(m.mem >= 4 && p.mem >= 4) r.push('背诵量大，正好是你的强项');
+  if(m.code >= 4 && p.code >= 4) r.push('需要动手编程，符合你的兴趣');
+  if(m.friend >= 4) r.push('跨考友好，不设本科专业门槛');
+  if(p.risk === 0 && m.comp <= 2) r.push('竞争烈度低，求稳策略下值得重点看');
+  if(p.hs === 0 && m.cat === '工学' && m.math >= 3) r.push('高中理科底子能与工科的数学和专业课直接衔接');
+  if(p.hs === 2 && m.cat === '文教' && m.mem >= 3) r.push('高中文科的背诵与写作积累在这个方向能直接用上');
+  if(p.goal === 0 && m.career >= 4) r.push('就业面宽，符合就业优先的目标');
+  if(r.length === 0) r.push('整体画像匹配度中等，建议进咨询页深入了解');
+  return r.slice(0, 3).join('；') + '。';
+}
+
+function renderMajor(){
+  var p = readProfile();
+  save(MKEY, p);
+  var list = MAJORS.map(function(m, i){
+    return {m:m, i:i, s: scoreMajor(m, p)};
+  }).sort(function(a, b){ return b.s - a.s; }).slice(0, 5);
+  document.getElementById('majorCount').textContent = '按你的画像排出 Top 5（满分 100）';
+  document.getElementById('majorList').innerHTML = list.map(function(x, i){
+    var m = x.m;
+    var meta = '<b>初试：</b>' + m.sub + '　<b>就业：</b>' + m.car + (m.note ? '<br><b>注意：</b>' + m.note : '');
+    return '<div class="mres-card' + (i === 0 ? ' top1' : '') + '">'
+      + '<div class="nm"><span class="rank">' + (i+1) + '</span><b>' + m.n + '</b><span class="sc">' + Math.round(x.s) + ' 分</span></div>'
+      + '<div class="why">匹配理由：' + whyMajor(m, p, x.s) + '</div>'
+      + '<div class="meta">' + meta + '</div>'
+      + '<div style="margin-top:8px"><button class="btn sm' + (CHOICE && CHOICE.n === m.n ? ' danger' : '') + '" data-choose="' + x.i + '">' + (CHOICE && CHOICE.n === m.n ? '已确认 ✓' : '确认这个方向') + '</button></div>'
+      + '<div class="meter"><span class="mlab">竞争</span><div class="mtrack"><i style="width:' + (m.comp*20) + '%"></i></div>'
+      + '<span class="mlab">跨考友好</span><div class="mtrack"><i style="width:' + (m.friend*20) + '%"></i></div>'
+      + '<span class="mlab">就业面</span><div class="mtrack"><i style="width:' + (m.career*20) + '%"></i></div></div>'
+      + '</div>';
+  }).join('');
+
+  var prompt =
+    '背景：本科【' + UG[p.ug] + '】，高中阶段' + HS[p.hs] + '，数学水平 ' + p.math + '/5，背诵能力 ' + p.mem + '/5，编程兴趣 ' + p.code + '/5，'
+    + '读研目的【' + GOALS[p.goal] + '】，竞争态度【' + RISKS[p.risk] + '】，可接受跨考幅度【' + SPANS[p.span] + '】。\n'
+    + '我已按规则匹配出 5 个方向（含各自的初试科目结构）：\n'
+    + list.map(function(x, i){ return (i+1) + '）' + x.m.n + '——初试：' + x.m.sub; }).join('\n') + '\n'
+    + '请作为考研择业顾问：1）逐个指出这 5 个方向对我的风险与优势（尤其结合高中文理背景和数学科目）；2）逐项核实上面写的初试科目是否准确，指出哪些因院校而异必须查当年招生目录；'
+    + '3）帮我把范围收窄到 3 个，并说明取舍逻辑；4）给每个保留方向推荐 1 所「稳」层次院校的类型特征（不要指定具体分数线）。\n'
+    + '不确定的信息请标注「需核实」，不要编造分数线与名单。';
+  document.getElementById('majorPrompt').textContent = prompt;
+  document.querySelectorAll('#majorList [data-choose]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var m = MAJORS[+b.dataset.choose];
+      CHOICE = {n:m.n, sub:m.sub, ts:Date.now()};
+      save(CHOICE_KEY, CHOICE);
+      renderMajor();
+      renderChoiceUI();
+      toast('已确认方向：' + m.n + '。路线图与周课表已按它给出提示');
+    });
+  });
+}
+
+document.querySelectorAll('.mform select').forEach(function(el){
+  el.addEventListener('change', renderMajor);
+});
+document.getElementById('majorReset').addEventListener('click', function(){
+  MPROFILE = MDEF; save(MKEY, MDEF);
+  fillMajSelect('mUg', UG, MPROFILE.ug);
+  fillMajSelect('mHs', HS, MPROFILE.hs);
+  fillMajSelect('mMath', LEVEL, MPROFILE.math);
+  fillMajSelect('mMem', LEVEL, MPROFILE.mem);
+  fillMajSelect('mCode', LEVEL, MPROFILE.code);
+  fillMajSelect('mGoal', GOALS, MPROFILE.goal);
+  fillMajSelect('mRisk', RISKS, MPROFILE.risk);
+  fillMajSelect('mSpan', SPANS, MPROFILE.span);
+  renderMajor();
+  toast('已恢复默认画像');
+});
+
+/* ---------- 30 秒向导：从高中文理开始逐步引导 ---------- */
+var WIZ = [
+  {key:'ug',   q:'你的本科专业属于哪一类？', a:'跨考距离从这里开始算'},
+  {key:'hs',   q:'高中阶段你更偏哪一边？', a:'理科底子对数学和工科有帮助；文科积累对背诵型学科有直接帮助'},
+  {key:'math', q:'数学（期末考 / 高数）大概什么状态？', a:'数学是考研最硬的分流门槛：考数一数二、数三 396、还是不考数学，选项完全不同'},
+  {key:'mem',  q:'大段文字背诵的效率如何？', a:'决定你要不要避开背诵型学科'},
+  {key:'code', q:'写代码、动手做东西，你的感受是？', a:'影响工学与数据处理类方向'},
+  {key:'goal', q:'读研最主要为了什么？', a:''},
+  {key:'risk', q:'更想求稳还是冲一冲？', a:''},
+  {key:'span', q:'能接受多大的跨考幅度？', a:''}
+];
+var WZID = {ug:'mUg', hs:'mHs', math:'mMath', mem:'mMem', code:'mCode', goal:'mGoal', risk:'mRisk', span:'mSpan'};
+var wzCur = 0;
+
+function wzOpts(step){
+  var k = WIZ[step].key, base = 0;
+  if(k === 'math' || k === 'mem' || k === 'code') base = 1;
+  var src = (k === 'ug') ? UG : (k === 'hs') ? HS : (k === 'math' || k === 'mem' || k === 'code') ? LEVEL : (k === 'goal') ? GOALS : (k === 'risk') ? RISKS : SPANS;
+  return src.map(function(x, i){ return {t:x, v:i + base}; });
+}
+
+/* ---------- 考研速览（向导第 0 步） ---------- */
+var WZ_INTRO_KEY = 'ky28:wzIntro';
+function goPage(p){ var b = document.querySelector('#nav button[data-page="' + p + '"]'); if(b) b.click(); }
+function renderWizIntro(){
+  document.getElementById('wzStep').textContent = '考研 2 分钟速览';
+  document.getElementById('wzProg').innerHTML = '';
+  document.getElementById('wzBody').innerHTML =
+    '<div class="wz-intro">'
+    + '<div class="wi"><b>考研考什么</b>多数专业考 4 门：政治 100 分 + 外语 100 分 + 数学或专业基础 150 分 + 专业课 150 分，总分 500。管理类联考（如会计专硕）只考 2 门；临床医学等门类有全国统考专业课。具体科目因专业和院校而异，以当年招生目录为准。</div>'
+    + '<div class="wi"><b>学硕还是专硕</b>学硕偏学术，多考数学一、英语一，读博更顺；专硕偏应用，名额更多、学费略高，就业认可度已基本持平，现在是主流扩招方向。</div>'
+    + '<div class="wi"><b>一年流程</b>3–6 月打基础，7–8 月暑期强化，9 月大纲与院校招生目录发布并开始预报名，10 月正式报名，11 月网上确认，12 月倒数第二个周末初试，次年 2 月出分，3–4 月复试与调剂。</div>'
+    + '<div class="wi"><b>分数线怎么算</b>先过国家线（分 A、B 两区），34 所自划线院校自主划线；过线后还要过目标院校专业的复试线才能进复试。真正决定难度的是报录比和复试差额比例。</div>'
+    + '</div>'
+    + '<div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="btn" id="wzStart">了解了，开始选专业 →</button><span class="hint">不考试，只是帮你把画像填准。</span></div>';
+  document.getElementById('wzBack').disabled = true;
+  document.getElementById('wzStart').addEventListener('click', function(){
+    try{ localStorage.setItem(WZ_INTRO_KEY, '1'); }catch(e){}
+    wzCur = 0; renderWiz();
+  });
+}
+
+function renderWiz(){
+  var q = WIZ[wzCur];
+  document.getElementById('wzStep').textContent = '第 ' + (wzCur+1) + ' / ' + WIZ.length + ' 步';
+  document.getElementById('wzProg').innerHTML = WIZ.map(function(_, i){ return '<span class="' + (i <= wzCur ? 'on' : '') + '"></span>'; }).join('');
+  document.getElementById('wzBody').innerHTML =
+    '<div class="wz-q">' + q.q + '</div>'
+    + (q.a ? '<div class="hint" style="margin:-6px 0 10px">' + q.a + '</div>' : '')
+    + '<div class="wz-opts">' + wzOpts(wzCur).map(function(o, i){ return '<button data-wz="' + i + '">' + o.t + '</button>'; }).join('') + '</div>';
+  document.getElementById('wzBack').disabled = false;
+  document.getElementById('wzBack').textContent = (wzCur === 0 ? '← 考研速览' : '← 上一步');
+  document.querySelectorAll('#wzBody [data-wz]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var o = wzOpts(wzCur)[+b.dataset.wz];
+      var k = WIZ[wzCur].key;
+      var sel = document.getElementById(WZID[k]);
+      sel.selectedIndex = o.v - ((k === 'math' || k === 'mem' || k === 'code') ? 1 : 0);
+      sel.dispatchEvent(new Event('change'));
+      wzCur++;
+      if(wzCur >= WIZ.length){ renderWizDone(); } else { renderWiz(); }
+    });
+  });
+}
+
+function renderWizDone(){
+  document.getElementById('wzStep').textContent = '已完成';
+  document.getElementById('wzProg').innerHTML = WIZ.map(function(){ return '<span class="on"></span>'; }).join('');
+  document.getElementById('wzBody').innerHTML =
+    '<div class="wz-done">画像已按你的回答填好，右侧 Top 5 就是实时算出来的结果。对照每个方向的「初试科目」挑 2–3 个能接受的方向，再用下方提示词咨询 AI 收窄到 1 个。</div>'
+    + '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn sm" id="wzAgain">重新走一遍</button><button class="btn sm" id="wzGoOverview">回总览看全局 →</button><button class="btn sm" id="wzGoRoadmap">进入路线图定计划 →</button></div>'
+    + '<div class="hint" style="margin-top:8px">建议动线：总览了解全局 → 路线图把任务落到每一天 → 「一条龙」页勾掉阶段 02。路线图与目标分数目前是示例科目，定了方向记得改成你自己的。</div>';
+  document.getElementById('wzBack').disabled = true;
+  document.getElementById('wzAgain').addEventListener('click', function(){ wzCur = 0; renderWiz(); });
+  document.getElementById('wzGoOverview').addEventListener('click', function(){ goPage('overview'); });
+  document.getElementById('wzGoRoadmap').addEventListener('click', function(){ goPage('roadmap'); });
+}
+
+document.getElementById('wzBack').addEventListener('click', function(){ if(wzCur > 0){ wzCur--; renderWiz(); } else { renderWizIntro(); } });
+document.getElementById('wzSkip').addEventListener('click', function(){
+  document.getElementById('majorWizard').style.display = 'none';
+  toast('已跳过向导，直接在下方表单里填画像');
+});
+document.getElementById('wzReopen').addEventListener('click', function(){
+  var w = document.getElementById('majorWizard');
+  if(w.style.display === 'none'){ w.style.display = ''; }
+  wzCur = 0; renderWizIntro();
+  w.scrollIntoView({behavior:'smooth', block:'start'});
+});
+var WZ_SEEN = false;
+try{ WZ_SEEN = !!localStorage.getItem('ky28:wzIntro'); }catch(e){}
+if(WZ_SEEN){ wzCur = 0; renderWiz(); } else { renderWizIntro(); }
+renderChoiceUI();
+
+/* ---------- 择校 ---------- */
+var SCHOOLS = load('ky28:schools', []);
+var SKEY = {name:'scName', city:'scCity2', major:'scMajor', line:'scLine', ratio:'scRatio', quota:'scQuota', disc:'scDisc', tier:'scTier', note:'scNote'};
+var STIER = {'冲':'c', '稳':'s', '保':'b'};
+
+(function initSchool(){
+  fillSelect(document.getElementById('scMath'), LEVEL);
+  fillSelect(document.getElementById('scUg'), UG);
+  document.getElementById('scMath').value = LEVEL[MPROFILE.math - 1] || LEVEL[2];
+  document.getElementById('scUg').value = UG[MPROFILE.ug] || UG[1];
+})();
+
+document.getElementById('btnSchoolPrompt').addEventListener('click', function(){
+  var g = function(id){ return document.getElementById(id).value.trim(); };
+  var t = document.getElementById('schoolPrompt');
+  t.textContent =
+    '请作为考研择校顾问，按以下条件推荐候选院校：\n'
+    + '本科门类【' + document.getElementById('scUg').value + '】；数学水平（1–5，5 为很强）【' + (document.getElementById('scMath').selectedIndex + 1) + '】；'
+    + '想去的城市【' + (g('scCity') || '不限') + '】；学硕/专硕【' + document.getElementById('scType').value + '】；'
+    + '初试科目偏好【' + document.getElementById('scSub').value + '】；学费预算【' + document.getElementById('scFee').value + '】。\n'
+    + (CHOICE ? '我当前确认的方向是【' + CHOICE.n + '】，初试科目【' + CHOICE.sub + '】。\n' : '')
+    + '请输出 8–12 所候选院校，用表格给出：学校与院系、城市、专业代码与学硕/专硕、近三年复试线、报录比、统考名额（去推免后）、初试科目、学费、是否保护一志愿。\n'
+    + '要求：1）冲 / 稳 / 保三档至少各 2 所，说明分档依据；2）每项数据标注来源类型（官方目录 / 官方名单 / 网络说法）；3）压分、歧视跨考等网络说法必须标注「需核实」并给出核实方法；4）查不到的数据写「查不到」，禁止编造分数线与名单。';
+  document.getElementById('schoolPromptBox').style.display = '';
+});
+document.getElementById('schoolCopy').addEventListener('click', function(){
+  copyText(document.getElementById('schoolPrompt').textContent, this);
+});
+
+document.getElementById('btnAddSchool').addEventListener('click', function(){
+  var name = document.getElementById('scName').value.trim();
+  if(!name){ toast('至少填学校名'); return; }
+  var row = {id: uid()};
+  Object.keys(SKEY).forEach(function(k){ row[k] = document.getElementById(SKEY[k]).value.trim(); });
+  SCHOOLS.push(row); save('ky28:schools', SCHOOLS);
+  document.getElementById('scName').value = ''; document.getElementById('scLine').value = '';
+  document.getElementById('scRatio').value = ''; document.getElementById('scQuota').value = '';
+  document.getElementById('scNote').value = '';
+  renderSchools();
+  toast('已加入对比表：' + name);
+});
+
+function renderSchools(){
+  var t = document.getElementById('schoolTable');
+  if(!SCHOOLS.length){
+    t.innerHTML = '<thead><tr><th>学校与院系</th><th>城市</th><th>专业</th><th>近三年复试线</th><th>报录比</th><th>统考名额</th><th>口碑核实</th><th>档位</th><th>备注</th><th></th></tr></thead>'
+      + '<tbody><tr><td colspan="10" style="color:#94a3b8;padding:14px">还没有数据。用上面的调研提示词收集后，逐行加进来对比。</td></tr></tbody>';
+    return;
+  }
+  var head = '<thead><tr><th>学校与院系</th><th>城市</th><th>专业</th><th>近三年复试线</th><th>报录比</th><th>统考名额</th><th>口碑核实</th><th>档位</th><th>备注</th><th></th></tr></thead><tbody>';
+  var rows = SCHOOLS.map(function(r){
+    var tier = r.tier && STIER[r.tier] ? '<span class="tier ' + STIER[r.tier] + '">' + r.tier + '</span>' : '待定';
+    return '<tr><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.city) + '</td><td>' + esc(r.major) + '</td>'
+      + '<td>' + esc(r.line) + '</td><td>' + esc(r.ratio) + '</td><td>' + esc(r.quota) + '</td>'
+      + '<td>' + esc(r.disc) + '</td><td>' + tier + '</td><td>' + esc(r.note) + '</td>'
+      + '<td><button class="x" data-schx="' + r.id + '" title="删除">×</button></td></tr>';
+  }).join('');
+  t.innerHTML = head + rows + '</tbody>';
+  t.querySelectorAll('[data-schx]').forEach(function(b){
+    b.addEventListener('click', function(){
+      SCHOOLS = SCHOOLS.filter(function(x){ return x.id !== b.dataset.schx; });
+      save('ky28:schools', SCHOOLS);
+      renderSchools();
+      toast('已删除该校');
+    });
+  });
+}
+renderSchools();
+
+/* ---------- 考点情报 ---------- */
+var KPS = load('ky28:kp', []);
+
+document.getElementById('btnAddKp').addEventListener('click', function(){
+  var sub = document.getElementById('kpSub').value.trim();
+  var ch = document.getElementById('kpCh').value.trim();
+  var n = parseInt(document.getElementById('kpN').value, 10);
+  if(!ch){ toast('至少写章节或考点名'); return; }
+  if(isNaN(n) || n < 0){ n = 0; }
+  KPS.push({id: uid(), sub: sub || '未分科目', ch: ch, n: n});
+  save('ky28:kp', KPS);
+  document.getElementById('kpCh').value = '';
+  renderKps();
+  toast('已记录：' + ch);
+});
+
+function kpAdvice(n){
+  if(n >= 3) return '<span class="kp-hi">高频 · 必背</span>';
+  if(n >= 1) return '<span class="kp-mid">一般 · 关注</span>';
+  return '<span class="kp-low">未考 · 可跳过</span>';
+}
+function renderKps(){
+  var t = document.getElementById('kpsTable');
+  if(!KPS.length){
+    t.innerHTML = '<thead><tr><th>科目</th><th>章节 / 考点</th><th>近3年次数</th><th>建议</th><th></th></tr></thead>'
+      + '<tbody><tr><td colspan="5" style="color:#94a3b8;padding:14px">还没有记录。翻一遍近三年真题，把每个考点出现的次数记进来，AI 就能帮你分三档、划重点。</td></tr></tbody>';
+    return;
+  }
+  var sorted = KPS.slice().sort(function(a, b){ return b.n - a.n; });
+  var rows = sorted.map(function(k){
+    return '<tr><td>' + esc(k.sub) + '</td><td>' + esc(k.ch) + '</td><td><b>' + k.n + '</b></td><td>' + kpAdvice(k.n) + '</td>'
+      + '<td><button class="x" data-kpx="' + k.id + '" title="删除">×</button></td></tr>';
+  }).join('\n');
+  t.innerHTML = '<thead><tr><th>科目</th><th>章节 / 考点</th><th>近3年次数</th><th>建议</th><th></th></tr></thead><tbody>' + rows + '</tbody>';
+  t.querySelectorAll('[data-kpx]').forEach(function(b){
+    b.addEventListener('click', function(){
+      KPS = KPS.filter(function(x){ return x.id !== b.dataset.kpx; });
+      save('ky28:kp', KPS);
+      renderKps();
+      toast('已删除该条');
+    });
+  });
+}
+renderKps();
+
+document.getElementById('btnKpPrompt').addEventListener('click', function(){
+  if(!KPS.length){ toast('先记录几个考点'); return; }
+  var rows = KPS.slice().sort(function(a, b){ return b.n - a.n; })
+    .map(function(k){ return '- ' + k.sub + ' / ' + k.ch + '：近3年出现 ' + k.n + ' 次'; }).join('\n');
+  document.getElementById('kpPrompt').textContent =
+    '这是我的近三年真题考点分布记录：\n' + rows + '\n\n'
+    + '我的情况：数学基础较弱、备考时间紧，优先保证投入产出比。\n'
+    + '请：1）把表中考点分成「高频必背 / 一般关注 / 可以跳过」三档，说明每档的分档理由；\n'
+    + '2）对高频考点输出一份考点清单：每个考点一句话核心结论 + 常考题型；\n'
+    + '3）把需要背诵的部分改写成背诵版（口诀或框架句，能直接背）；\n'
+    + '4）最后给一份文字版思维导图大纲（层级缩进即可）。\n'
+    + '明确标注哪些内容属于「不用看」，帮我省时间。不确定的标注「需核对教材」。';
+  document.getElementById('kpPromptBox').style.display = '';
+});
+document.getElementById('kpCopy').addEventListener('click', function(){
+  copyText(document.getElementById('kpPrompt').textContent, this);
+});
+
+/* ---------- 错题截图 ---------- */
+document.getElementById('wImg').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var w = Math.min(900, img.width), h = Math.round(img.height * w / img.width);
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      var url = cv.toDataURL('image/jpeg', 0.72);
+      if(url.length > 380000){ toast('图片还是太大，请只截题目部分再传'); return; }
+      try{ localStorage.setItem('ky28:wimg', url); }catch(e){ toast('本机存储空间不足，未能保存'); return; }
+      renderWImg();
+      toast('截图已存，对照它填写题目要点');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+  this.value = '';
+});
+function renderWImg(){
+  var url = null;
+  try{ url = localStorage.getItem('ky28:wimg'); }catch(e){}
+  var box = document.getElementById('wImgBox');
+  document.getElementById('btnDelWImg').style.display = url ? '' : 'none';
+  box.innerHTML = url ? '<img class="wimg" src="' + url + '" alt="题目截图">' : '';
+}
+document.getElementById('btnDelWImg').addEventListener('click', function(){
+  try{ localStorage.removeItem('ky28:wimg'); }catch(e){}
+  renderWImg();
+  toast('已删除截图');
+});
+renderWImg();
+
+
+/* ---------- 资料库 ---------- */
+var LIB = load('ky28:library', []);
+var LIB_MODES = [
+  {k:'points', n:'知识点清单', d:'请把这份资料整理成知识点清单。要求：1）每个知识点一行，格式「知识点：一句话核心结论」，按重要程度排序；2）标出哪些是可能出题的位置；3）最后单列 3–5 个我最容易忽略的细节。'},
+  {k:'recite', n:'背诵版', d:'请把这份资料压缩成背诵版。要求：1）只保留需要背的内容，口诀 / 框架句 / 对比表格皆可；2）每条不超过 40 字；3）标注原文里的页码或章节线索方便回查；4）明确列出「了解即可、不用背」的部分。'},
+  {k:'mind', n:'思维导图大纲', d:'请用文字版思维导图整理这份资料：层级缩进（一级模块 → 二级考点 → 三级关键词），每条不超过 15 字，最后单列本章 3 个最可能出大题的位置。'},
+  {k:'exam', n:'考点与真题视角', d:'请站在出题人视角分析这份资料：1）哪些内容最可能出选择题、哪些适合出大题；2）每个高频考点给 1 道模拟题（先不给答案）；3）指出资料里讲得含糊、需要回教材核对的点。'},
+  {k:'frame', n:'复习框架', d:'请为这份资料设计复习框架：1）建议的学习顺序（先学什么后学什么）；2）每部分建议投入时长星级；3）自测检验标准（学完每个部分应该能独立完成什么）；4）与常见考点的关系。'}
+];
+var libMode = 'points';
+var libPending = null; /* {title, text} 等待保存 */
+
+function libTrim(t, max){
+  if(t.length <= max) return t;
+  return t.slice(0, max) + '\n……（内容过长已截断，共 ' + t.length + ' 字，可分批粘贴）';
+}
+
+document.querySelectorAll('.mode-chips button[data-m]').forEach(function(b){
+  b.addEventListener('click', function(){
+    libMode = b.dataset.m;
+    document.querySelectorAll('.mode-chips button[data-m]').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+  });
+});
+
+function libRenderPreview(){
+  var box = document.getElementById('libPreviewBox');
+  if(!libPending){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="lib-detail"><div class="lib-src">' + esc(libPending.text.slice(0, 600)) + (libPending.text.length > 600 ? '……' : '') + '</div>'
+    + '<div style="margin-top:6px;font-size:12.3px;color:#64748b">共 ' + libPending.text.length + ' 字 · 点「保存到资料库」收入</div></div>';
+}
+
+document.getElementById('libText').addEventListener('input', function(){
+  libPending = {title: document.getElementById('libTitle').value.trim(), text: this.value};
+  libRenderPreview();
+});
+document.getElementById('libTitle').addEventListener('input', function(){
+  if(libPending) libPending.title = this.value.trim();
+});
+
+document.getElementById('libFile').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var hint = document.getElementById('libFileHint');
+  var name = f.name;
+  var lower = name.toLowerCase();
+  hint.textContent = '正在读取：' + name + '……';
+  var setTitle = function(){ if(!document.getElementById('libTitle').value.trim()) document.getElementById('libTitle').value = name.replace(/\.(txt|md|markdown|docx)$/i, ''); };
+  if (/\.docx$/.test(lower)) {
+    extractDocxText(f).then(function(text){
+      if(!text || !text.replace(/\s/g, '')){ hint.textContent = '提取到的正文为空（可能是扫描版或加密文档），请复制文字后粘贴'; return; }
+      libPending = {title: document.getElementById('libTitle').value.trim(), text: text};
+      document.getElementById('libText').value = text.slice(0, 20000) + (text.length > 20000 ? '……' : '');
+      setTitle(); libRenderPreview();
+      hint.textContent = name + ' 提取成功：' + text.length + ' 字';
+    }).catch(function(e){
+      hint.textContent = '读取失败：' + (e.message || '格式不受支持') + '。请尝试复制文字后粘贴';
+    });
+  } else if (/(\.txt|\.md|\.markdown)$/.test(lower) || f.type === 'text/plain') {
+    var reader = new FileReader();
+    reader.onload = function(){
+      var text = String(reader.result || '');
+      libPending = {title: document.getElementById('libTitle').value.trim(), text: text};
+      document.getElementById('libText').value = text.slice(0, 20000) + (text.length > 20000 ? '……' : '');
+      setTitle(); libRenderPreview();
+      hint.textContent = name + ' 读取成功：' + text.length + ' 字';
+    };
+    reader.onerror = function(){ hint.textContent = '读取失败，请重试'; };
+    reader.readAsText(f, 'utf-8');
+  } else {
+    hint.textContent = '暂只支持 .txt / .md / .docx；PDF、扫描件请复制文字后粘贴';
+  }
+  this.value = '';
+});
+
+function extractDocxText(file){
+  return file.arrayBuffer().then(function(ab){
+    var buf = new Uint8Array(ab);
+    var eocd = -1;
+    for (var i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) {
+      if (buf[i] === 0x50 && buf[i+1] === 0x4b && buf[i+2] === 0x05 && buf[i+3] === 0x06) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('不是有效的 docx（ZIP）文件');
+    var count = buf[eocd+10] | (buf[eocd+11] << 8);
+    var pos = (buf[eocd+16] | (buf[eocd+17]<<8) | (buf[eocd+18]<<16) | (buf[eocd+19]<<24)) >>> 0;
+    var entry = null;
+    for (var k = 0; k < count && pos + 46 <= buf.length; k++) {
+      if (!(buf[pos] === 0x50 && buf[pos+1] === 0x4b && buf[pos+2] === 0x01 && buf[pos+3] === 0x02)) break;
+      var method = buf[pos+10] | (buf[pos+11] << 8);
+      var compSize = (buf[pos+20] | (buf[pos+21]<<8) | (buf[pos+22]<<16) | (buf[pos+23]<<24)) >>> 0;
+      var nameLen = buf[pos+28] | (buf[pos+29]<<8);
+      var extraLen = buf[pos+30] | (buf[pos+31]<<8);
+      var cmtLen = buf[pos+32] | (buf[pos+33]<<8);
+      var lho = (buf[pos+42] | (buf[pos+43]<<8) | (buf[pos+44]<<16) | (buf[pos+45]<<24)) >>> 0;
+      var name = new TextDecoder().decode(buf.slice(pos+46, pos+46+nameLen));
+      if (name === 'word/document.xml') { entry = {method: method, compSize: compSize, lho: lho}; break; }
+      pos += 46 + nameLen + extraLen + cmtLen;
+    }
+    if (!entry) throw new Error('docx 里没有找到正文（document.xml）');
+    var nameLen2 = buf[entry.lho+26] | (buf[entry.lho+27]<<8);
+    var extraLen2 = buf[entry.lho+28] | (buf[entry.lho+29]<<8);
+    var dataStart = entry.lho + 30 + nameLen2 + extraLen2;
+    var data = buf.slice(dataStart, dataStart + entry.compSize);
+    var p;
+    if (entry.method === 0) {
+      p = Promise.resolve(new TextDecoder().decode(data));
+    } else if (entry.method === 8 && typeof DecompressionStream !== 'undefined') {
+      p = new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    } else {
+      throw new Error('该 docx 的压缩方式本工具暂不支持，请复制文字后粘贴');
+    }
+    return p.then(function(xml){
+      xml = xml.replace(/<\/w:p>/g, '\n').replace(/<w:tab[^>]*\/>/g, '  ');
+      var out = [], m;
+      var re = /<w:t[^>]*>([^<]*)<\/w:t>/g;
+      while ((m = re.exec(xml))) out.push(m[1]);
+      return out.join('').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    });
+  });
+}
+
+document.getElementById('btnLibSave').addEventListener('click', function(){
+  var text = libPending ? libPending.text : document.getElementById('libText').value;
+  if(!text || !text.trim()){ toast('先粘贴文本或上传文件'); return; }
+  if(!text.replace(/\s/g, '')){ toast('内容是空的'); return; }
+  var title = (document.getElementById('libTitle').value.trim()) || (libPending && libPending.title) || '未命名资料';
+  if(text.length > 300000){ toast('单条资料上限约 30 万字，请拆分后分条保存'); return; }
+  LIB.push({id: uid(), title: title, text: text, ts: Date.now(), results: []});
+  try{
+    save('ky28:library', LIB);
+  }catch(e){
+    LIB.pop();
+    toast('本机存储空间不足（浏览器 localStorage 约 5MB 上限），请删除旧资料或拆分保存');
+    return;
+  }
+  libPending = null;
+  document.getElementById('libTitle').value = ''; document.getElementById('libText').value = '';
+  document.getElementById('libFileHint').textContent = '';
+  libRenderPreview();
+  renderLib();
+  toast('已收入资料库：' + title);
+});
+
+function renderLib(){
+  var box = document.getElementById('libList');
+  document.getElementById('libCount').textContent = LIB.length ? LIB.length + ' 条 · 全部存本机' : '';
+  if(!LIB.length){
+    box.innerHTML = '<div class="empty">资料库还是空的。把课件文字、讲义、笔记收进来，用「整理」生成提示词让 AI 帮你压成知识点和背诵版。</div>';
+    return;
+  }
+  var sorted = LIB.slice().sort(function(a, b){ return b.ts - a.ts; });
+  box.innerHTML = sorted.map(function(it){
+    var modes = LIB_MODES.map(function(m){ return '<button data-lm="' + m.k + '" data-lib="' + it.id + '"' + (m.k === libMode ? ' class="on"' : '') + '>' + m.n + '</button>'; }).join('');
+    var res = (it.results || []).map(function(r0, ri){
+      return '<div class="lib-res"><div class="rh">' + esc(r0.mode) + ' · ' + (new Date(r0.ts).getMonth() + 1) + ' 月 ' + new Date(r0.ts).getDate() + ' 日</div><div>' + esc(r0.text.slice(0, 400)) + (r0.text.length > 400 ? '……' : '') + '</div>'
+        + '<div style="margin-top:6px;display:flex;gap:6px"><button class="btn sm" data-lcopy="' + it.id + '|' + ri + '">复制全文</button><button class="btn sm danger" data-ldel="' + it.id + '|' + ri + '">删除</button></div></div>';
+    }).join('');
+    return '<div class="lib-item" data-libid="' + it.id + '">'
+      + '<div class="lh"><b>' + esc(it.title) + '</b><span class="meta">' + it.text.length + ' 字 · ' + (new Date(it.ts).getMonth() + 1) + ' 月 ' + new Date(it.ts).getDate() + ' 日' + (it.results && it.results.length ? ' · ' + it.results.length + ' 份整理' : '') + '</span>'
+      + '<span class="acts"><button class="btn sm" data-lview="' + it.id + '">查看原文</button><button class="btn sm danger" data-ldelall="' + it.id + '">删除</button></span></div>'
+      + '<div class="lib-detail" style="display:none" data-detail="' + it.id + '">'
+      + '<div class="lib-src">' + esc(it.text.slice(0, 800)) + (it.text.length > 800 ? '……（共 ' + it.text.length + ' 字）' : '') + '</div>'
+      + '<div style="margin-top:10px;font-size:13px;font-weight:700;color:#0d3a7a">AI 整理（选模式 → 复制提示词发给 AI → 结果贴回来保存）</div>'
+      + '<div class="mode-chips">' + modes + '</div>'
+      + '<button class="btn sm" data-lprompt="' + it.id + '">生成整理提示词</button>'
+      + '<div style="display:none;margin-top:8px"><pre class="prompt" data-lpbox="' + it.id + '"></pre><div style="margin-top:6px"><button class="copy" data-lpcopy="' + it.id + '">复制</button></div></div>'
+      + '<div style="margin-top:12px;font-size:13px;font-weight:700;color:#0d3a7a">把 AI 的整理结果贴回来</div>'
+      + '<textarea data-lres="' + it.id + '" style="min-height:70px" placeholder="把 AI 输出的整理内容粘贴到这里，保存进本机"></textarea>'
+      + '<div style="margin-top:6px"><button class="btn sm primary" data-lsave="' + it.id + '">保存整理结果</button></div>'
+      + (res ? '<div style="margin-top:10px;font-size:13px;font-weight:700;color:#0d3a7a">已保存的整理结果</div>' + res : '')
+      + '</div></div>';
+  }).join('\n');
+
+  box.querySelectorAll('[data-lview]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var d = box.querySelector('[data-detail="' + b.dataset.lview + '"]');
+      d.style.display = d.style.display === 'none' ? '' : 'none';
+    });
+  });
+  box.querySelectorAll('[data-ldelall]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var it = LIB.filter(function(x){ return x.id === b.dataset.ldelall; })[0];
+      if(!it) return;
+      if(!confirm('删除「' + it.title + '」及全部整理结果？')) return;
+      LIB = LIB.filter(function(x){ return x.id !== b.dataset.ldelall; });
+      save('ky28:library', LIB);
+      renderLib();
+      toast('已删除该资料');
+    });
+  });
+  box.querySelectorAll('[data-lm]').forEach(function(b){
+    b.addEventListener('click', function(){
+      libMode = b.dataset.lm;
+      var item = b.closest('.lib-item');
+      item.querySelectorAll('[data-lm]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+  box.querySelectorAll('[data-lprompt]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var it = LIB.filter(function(x){ return x.id === b.dataset.lprompt; })[0];
+      if(!it) return;
+      var m = LIB_MODES.filter(function(x){ return x.k === libMode; })[0] || LIB_MODES[0];
+      var body = libTrim(it.text, 8000);
+      var pb = box.querySelector('[data-lpbox="' + it.id + '"]');
+      pb.parentElement.style.display = '';
+      pb.textContent = '请作为考研复习助手整理下面这份资料。\n任务：' + m.d + '\n\n【资料开始】' + it.title + '\n' + body + '\n【资料结束】\n\n要求：内容忠于原文，不要新增资料里没有的考点；不确定的地方标注「需核对原文」。';
+      toast('提示词已生成，复制发给 AI');
+    });
+  });
+  box.querySelectorAll('[data-lpcopy]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var pb = box.querySelector('[data-lpbox="' + b.dataset.lpcopy + '"]');
+      copyText(pb.textContent, b);
+    });
+  });
+  box.querySelectorAll('[data-lsave]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.dataset.lsave;
+      var ta = box.querySelector('[data-lres="' + id + '"]');
+      var text = ta.value.trim();
+      if(!text){ toast('先粘贴 AI 的整理结果'); return; }
+      var it = LIB.filter(function(x){ return x.id === id; })[0];
+      if(!it) return;
+      if(!it.results) it.results = [];
+      var m = LIB_MODES.filter(function(x){ return x.k === libMode; })[0] || LIB_MODES[0];
+      it.results.push({mode: m.n, text: text, ts: Date.now()});
+      try{ save('ky28:library', LIB); }catch(e){ toast('存储空间不足，保存失败'); return; }
+      renderLib();
+      toast('整理结果已保存');
+    });
+  });
+  box.querySelectorAll('[data-lcopy]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var parts = b.dataset.lcopy.split('|');
+      var it = LIB.filter(function(x){ return x.id === parts[0]; })[0];
+      if(it && it.results[+parts[1]]) copyText(it.results[+parts[1]].text, b);
+    });
+  });
+  box.querySelectorAll('[data-ldel]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var parts = b.dataset.ldel.split('|');
+      var it = LIB.filter(function(x){ return x.id === parts[0]; })[0];
+      if(!it) return;
+      it.results.splice(+parts[1], 1);
+      save('ky28:library', LIB);
+      renderLib();
+      toast('已删除该份整理');
+    });
+  });
+}
+renderLib();
+
+/* ---------- 案例演示：演示数据 ---------- */
+var DEMO_SCHOOLS = [
+  {id:'demo-s1', name:'中国矿业大学 计算机学院（示例数据）', city:'徐州', major:'085411 专硕', line:'340 / 335 / 342', ratio:'8:1', quota:'18', disc:'口碑正常', tier:'冲', note:'数二 + 408，专业强、名额少'},
+  {id:'demo-s2', name:'江苏师范大学 计算机（示例数据）', city:'徐州', major:'085404 专硕', line:'315 / 320 / 325', ratio:'5:1', quota:'30', disc:'未核实', tier:'稳', note:'数二 + 自命题 1 门，本地稳妥'},
+  {id:'demo-s3', name:'淮阴工学院 计算机（示例数据）', city:'淮安', major:'085404 专硕', line:'305 / 305 / 310', ratio:'3:1', quota:'25', disc:'口碑正常', tier:'保', note:'数二 + 自命题，兜底选择'}
+];
+var DEMO_KPS = [
+  {id:'demo-k1', sub:'408 数据结构', ch:'算法设计题（单链表 / 树）', n:3},
+  {id:'demo-k2', sub:'408 数据结构', ch:'排序算法过程与稳定性', n:2},
+  {id:'demo-k3', sub:'408 组成原理', ch:'Cache 映射与命中率', n:3},
+  {id:'demo-k4', sub:'408 组成原理', ch:'IEEE 754 浮点表示', n:2},
+  {id:'demo-k5', sub:'408 操作系统', ch:'PV 操作大题', n:3},
+  {id:'demo-k6', sub:'408 操作系统', ch:'页面置换算法', n:2},
+  {id:'demo-k7', sub:'408 计算机网络', ch:'子网划分与 CIDR', n:3},
+  {id:'demo-k8', sub:'408 计算机网络', ch:'TCP 握手与挥手', n:1}
+];
+var DEMO_LIB_TEXT = '第 3 章 存储系统（课件要点）\n1. 存储层次：寄存器 → Cache → 主存 → 辅存，越往上越快越贵越小。\n2. SRAM 与 DRAM：SRAM 靠触发器存信息，快但贵，做 Cache；DRAM 靠电容，需刷新，做主存。\n3. Cache 三种映射：直接映射（行号 = 块号 mod 行数，冲突高）、全相联（任意放，硬件贵）、组相联（折中，主流）。\n4. 命中率与平均访问时间：平均访问时间 = 命中率 × Cache 时间 + 缺失率 ×（主存时间 + 替换开销）。\n5. 主存扩展：位扩展、字扩展、字位同时扩展，地址线与数据线数量是计算题常考点。\n6. 写策略：写回法（Cache 与主存不一致，靠替换时写回）、写直达（每次都写主存）。';
+var DEMO_LIB = [{
+  id:'demo-l1', title:'408 组成原理 第 3 章 存储系统课件（示例）', ts: Date.now(), text: DEMO_LIB_TEXT,
+  results: [{
+    mode:'知识点清单', ts: Date.now(),
+    text:'1. 存储层次：速度/价格从高到低 —— 寄存器 > Cache > 主存 > 辅存。\n2. SRAM（触发器，Cache）vs DRAM（电容+刷新，主存）—— 选择题常考对比。\n3. 直接映射：行号 = 块号 mod 行数；冲突概率高但硬件简单。\n4. 全相联：任意映射，比较器全并行，成本最高；组相联是二者折中。\n5. 平均访问时间公式 = 命中率 × Tc + 缺失率 × Tm —— 大题必背。\n6. 写回 vs 写直达：注意「一致性」与「替换时写回」的表述。'
+  }]
+}];
+
+document.getElementById('btnLoadDemo').addEventListener('click', function(){
+  if(!confirm('将用案例演示数据覆盖「择校对比表 / 考点情报 / 资料库」的现有内容，继续吗？')) return;
+  try{
+    save('ky28:schools', DEMO_SCHOOLS);
+    save('ky28:kp', DEMO_KPS);
+    save('ky28:library', DEMO_LIB);
+  }catch(e){ toast('存储空间不足，演示数据未能完全装载'); return; }
+  SCHOOLS = DEMO_SCHOOLS.slice(); renderSchools();
+  KPS = DEMO_KPS.slice(); renderKps();
+  LIB = DEMO_LIB.slice(); renderLib();
+  toast('演示数据已装载：择校 3 所 · 考点 8 条 · 资料 1 份');
+});
+document.getElementById('btnClearDemo').addEventListener('click', function(){
+  if(!confirm('清除演示数据？择校对比表 / 考点情报 / 资料库将清空。')) return;
+  try{
+    localStorage.removeItem('ky28:schools');
+    localStorage.removeItem('ky28:kp');
+    localStorage.removeItem('ky28:library');
+  }catch(e){}
+  SCHOOLS = []; renderSchools();
+  KPS = []; renderKps();
+  LIB = []; renderLib();
+  toast('演示数据已清除');
+});
+
+renderCourses();
+document.getElementById('majorCopy').addEventListener('click', function(){
+  copyText(document.getElementById('majorPrompt').textContent, this);
+});
+renderMajor();
+
+/* 切页时刷新洞察与助手，保证数据是最新的 */
+document.getElementById('nav').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.page === 'insight') renderInsight();
+  if(b.dataset.page === 'overview') renderOverviewStats();
+  if(b.dataset.page === 'assistant'){ renderAsst(); renderAssistantWrong(); }
+});
+</script>
+</body>
+</html>
